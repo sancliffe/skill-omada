@@ -5,7 +5,7 @@ description: Manage and automate TP-Link Omada SDN Controllers (OC200, OC300, So
 
 # Omada Controller
 
-Interact with TP-Link Omada SDN Controllers using `tplink-omada-client` (async Python API and `omada` CLI).
+Interact with TP-Link Omada SDN Controllers using `tplink-omada-client` (async Python API and `omada` CLI) in Google Antigravity and Gemini workflows.
 
 ## When to Use
 - Listing or inspecting Omada devices (APs, gateways, switches) and connected clients
@@ -19,13 +19,14 @@ Interact with TP-Link Omada SDN Controllers using `tplink-omada-client` (async P
 - OS-level DNS, routing, or host firewall debugging unrelated to the Omada controller
 
 ## Steps
-1. Verify Python 3.13+ (for `tplink-omada-client` v1.5+) and run `scripts/check_env.py` if present; avoid the unrelated `omada-client` package on PyPI.
+1. Verify Python 3.13+ (`tplink-omada-client` v1.5+, latest checked `1.5.15`) and run `scripts/check_env.py`; avoid the unrelated `omada-client` package on PyPI.
 2. Prefer the `omada` CLI for read-only checks and controller targeting before writing scripts; see `references/cli-commands.md`.
-3. Store controller URLs, credentials, and site names in environment variables or a gitignored local config outside version control.
+3. Store controller URLs, credentials, and site names in environment variables or an untracked XDG/local config file outside version control.
 4. For async automation and typed VLAN workflows (`OmadaSiteClient`, `VlanCreate`, `VlanUpdate`, preview helpers), see `references/python-api.md`.
-5. Confirm destructive or state-changing actions (VLAN deletion, certificate upload, firmware updates) with the user before execution.
+5. For a quick read-only device inventory script, see `examples/list_devices.py`.
+6. Confirm destructive or state-changing actions (VLAN deletion, certificate upload, firmware updates) with the user before execution.
 
 ## Gotchas
-- Never commit `omada.cfg`, `.env`, private keys, or keystores to version control.
+- Never commit `omada.cfg`, `.env`, private keys, keystores, or Omada export spreadsheets/support bundles.
 - Escape literal `%` characters in INI config passwords as `%%`.
 - Firmware update requests on software controllers or restricted devices can be rejected; verify status in the Omada UI.
