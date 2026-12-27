@@ -1,2 +1,0 @@
-# omada
-Omada config info
