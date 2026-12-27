@@ -33,3 +33,8 @@ Interact with TP-Link Omada SDN Controllers using `tplink-omada-client` (async P
 - Escape literal `%` characters in INI config passwords as `%%`.
 - Firmware update requests on software controllers or restricted devices may be rejected by the controller; verify progress in the Omada UI.
 - Keep `tplink-omada-client` separate from the unrelated `omada-client` package on PyPI.
+
+## Safety
+- **Always confirm before mutating live infrastructure**: Require explicit user approval before running VLAN deletions, port state changes, certificate replacements, or firmware updates.
+- **Escape INI secrets**: In INI config files, escape literal `%` in passwords as `%%`.
+- **Firmware caveats**: Software controllers or restricted devices may reject automated firmware update requests; direct the user to verify progress in the Omada UI.
