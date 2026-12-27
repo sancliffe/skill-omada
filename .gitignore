@@ -3,4 +3,6 @@
 
 # Keep .gitignore and SKILL.md
 !.gitignore
+!README.md
 !SKILL.md
+!LICENSE
