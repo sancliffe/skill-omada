@@ -20,6 +20,8 @@ Skill bundle, CLI notes, and async Python examples for managing TP-Link Omada SD
 - `examples/client_diagnostics.py` — Read-only active and known client diagnostics (`--json`, `--site`, `--wireless-only`)
 - `examples/vlan_audit.py` — Read-only VLAN and LAN network audit (`--json`, `--site`)
 - `examples/firmware_check.py` — Read-only firmware and release-channel check (`--json`, `--site`, `--channel`)
+- `examples/wan_vpn_audit.py` — Read-only WAN, VPN, and DHCP reservation posture audit (`--json`, `--site`)
+- `examples/site_health_report.py` — Aggregate read-only site health report (`--json`, `--site`)
 - `CHANGELOG.md` — Summary of skill and repository updates
 - `.gitignore` — Ignores credentials, keystores, Python caches, and Omada export files
 
@@ -32,10 +34,6 @@ Skill bundle, CLI notes, and async Python examples for managing TP-Link Omada SD
 ```bash
 pip install tplink-omada-client
 python3 scripts/check_env.py
-python3 examples/list_devices.py --site Default --json
-python3 examples/topology_summary.py --site Default --json
-python3 examples/poe_port_audit.py --site Default --json
-python3 examples/client_diagnostics.py --site Default --json
-python3 examples/vlan_audit.py --site Default --json
-python3 examples/firmware_check.py --site Default --channel 0 --json
+python3 examples/site_health_report.py --site Default --json
+python3 examples/wan_vpn_audit.py --site Default --json
 ```
