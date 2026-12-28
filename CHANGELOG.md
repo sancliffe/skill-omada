@@ -1,3 +1,9 @@
+## Unreleased (Bug Fix, Clean .gitignore & VLAN/Cert Pre-Flight Checker)
+
+- Fixed `examples/controller_info_audit.py` import bug (`create_site_client` did not exist in `examples/_common.py`; now uses `OmadaSiteClient` + `missing_env_vars`).
+- Re-applied `.gitignore` cleanup (removed Markdown fence and heading lines) so `scripts/validate_skill.py` passes.
+- Added `examples/vlan_cert_guardrails.py` for offline VLAN ID range/segmentation checks and PEM/PFX/JKS certificate hygiene.
+
 ## Unreleased (Gitignore Fix, Controller Audit & Doc 13080 Note)
 
 - Fixed `.gitignore` Markdown heading/fence lines so `scripts/validate_skill.py` passes cleanly.
