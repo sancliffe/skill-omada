@@ -1,3 +1,8 @@
+## Unreleased (Diagnostics & Agent Workflow Upgrade)
+- Added `examples/security_state_audit.py` for offline security/IDS/ACL/session-timeout triage.
+- Added `examples/triage_decision_tree.py` for deterministic symptom-to-script routing in Antigravity and Gemini.
+- Updated `references/diagnostics.md` and `tests/test_examples.py`.
+
 ## Unreleased (Troubleshooting Diagnostics and Repairs)
 
 - Added `diagnostic_triage.py`, `mesh_isolation_audit.py`, `network_check_triage.py`, `pcap_helper.py`, `incident_timeline.py`, and `references/diagnostics.md`.

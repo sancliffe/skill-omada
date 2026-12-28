@@ -19,7 +19,8 @@
 | Slow or lossy | Network Check, then `network_check_triage.py` | Follow its next step |
 | DHCP, DNS, portal, VoIP faults | `pcap_helper.py`, then Packet Capture | Open the `.pcap` in Wireshark |
 | Intermittent outage | Save Events/Alerts as CSV or JSON, then `incident_timeline.py` | Compare categories around the time |
-| Traffic wrongly blocked, sessions dropping | UI: Attack Defense, IDS/IPS block/allow/suppression lists, session timeouts | Confirm the matching event before changing a rule |
+| Traffic wrongly blocked, sessions dropping | `security_state_audit.py` + UI: Attack Defense, IDS/IPS lists, session timeouts | Confirm the matching event before changing a rule |
+| Unclear starting point | `triage_decision_tree.py --symptom <key> --json` | Execute the listed read-only checks first |
 | Behavior differs from GUI config | `cli_profile_audit.py` on the Site/Device CLI profile | See precedence in `cli-commands.md` |
 
 ## Tool limits (TP-Link FAQ, controller v5.9 to v6)
