@@ -1,7 +1,5 @@
 # Changelog
 
-## 2.5.0-preflight-pack (2026-12-27)
-- Added `scripts/preflight_check.py` for HTTPS, TLS verification, and target-site preflight gating.
-- Added `scripts/bundle_manifest.py` for SHA-256 checksum manifests and JSON schema validation.
-- Added `workflows/preflight-and-bundle-check.md`, `references/preflight-contract.md`, `examples/preflight_bundle_demo.py`, and `tests/test_preflight_and_manifest.py`.
-- Updated `SKILL.md` with preflight and bundle-integrity workflow metadata.
+## 2.6.0-antigravity-gemini (2026-12-27)
+- Rewrote `SKILL.md` with explicit Google Antigravity and Google Gemini routing, trigger terms, safety gates, compatibility metadata, and artifact contracts.
+- Added `MANIFEST_DIFF.json` and updated `README.md` against the 94-entry `skill-omada-main.zip` baseline.

@@ -1,9 +1,9 @@
-# skill-omada-main (Preflight Gate & Bundle Manifest Update)
+# skill-omada-main (Antigravity & Gemini Skill Update)
 
-Adds read-only preflight checks and SHA-256 bundle manifest verification under `skill-omada-main/`.
+Updated `SKILL.md` for Google Antigravity and Google Gemini workflows with read-only defaults, preflight/drift/correlation/onboarding routing, and SHA-256 handoff contracts.
 
 ## Quick Check
 ```bash
-python3 skill-omada-main/examples/preflight_bundle_demo.py
+python3 skill-omada-main/scripts/validate_skill.py
 python3 -m unittest discover -s skill-omada-main/tests -v
 ```
