@@ -1,3 +1,7 @@
+## Unreleased (Telemetry Gathering)
+
+- Added `examples/telemetry_audit.py` for read-only Omada telemetry collection (devices, switch links, PoE power draw, wireless/wired clients, WAN uplinks) with a `format_prometheus_metrics` helper.
+
 ## Unreleased (Gitignore Cleanup & Offline Snapshot Diff)
 
 - Cleaned `.gitignore` to remove Markdown fence wrappers so `scripts/validate_skill.py` passes.
