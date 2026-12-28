@@ -24,7 +24,7 @@ Interact with TP-Link Omada SDN Controllers using `tplink-omada-client` (async P
 3. Store controller URLs, credentials, and site names in environment variables or an untracked XDG/local config file (`0600` permissions) outside version control.
 4. For VLAN preview/apply gates, PFX certificate prompts, and routed LAN/DHCP validation, see `references/vlan-and-certs.md`.
 5. For async automation and typed VLAN/topology/client workflows (`OmadaSiteClient`, `VlanCreate`, `VlanUpdate`, preview helpers), see `references/python-api.md`.
-6. For a quick read-only device inventory script, see `examples/list_devices.py` (supports `--json` and `--site`).
+6. For read-only inventory and topology scripts, see `examples/list_devices.py` and `examples/topology_summary.py` (both support `--json` and `--site`).
 7. Confirm destructive or state-changing actions (VLAN application/deletion, certificate upload, firmware updates, client block/reconnect, device reboot) with the user before execution.
 
 ## Gotchas

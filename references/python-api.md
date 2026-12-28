@@ -29,5 +29,6 @@ if __name__ == "__main__":
 ## Modules & Typed Workflows
 
 - Core submodules in `tplink_omada_client`: `clients`, `definitions`, `devices`, `exceptions`, `networks`, `omadaapiconnection`, `omadaclient`, `omadasiteclient`, `topology`, `vlans`, `vpn`.
+- Use `examples/topology_summary.py` (`--json` and `--site`) for read-only site/device/client/topology counts.
 - Inspect existing VLANs and preview changes before applying typed `VlanCreate` / `VlanUpdate` requests.
 - Require explicit user confirmation prior to live mutations.
