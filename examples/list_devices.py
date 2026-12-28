@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 import json
 import os
@@ -29,7 +30,7 @@ def _device_row(device: Any) -> dict[str, str]:
     }
 
 
-async def list_devices(as_json: bool = False) -> int:
+async def list_devices(site_override: str | None = None, as_json: bool = False) -> int:
     missing = [k for k in ("OMADA_URL", "OMADA_USERNAME", "OMADA_PASSWORD") if not os.environ.get(k)]
     if missing:
         print(f"Missing required environment variables: {', '.join(missing)}", file=sys.stderr)
@@ -38,7 +39,7 @@ async def list_devices(as_json: bool = False) -> int:
     url = os.environ["OMADA_URL"].strip()
     username = os.environ["OMADA_USERNAME"]
     password = os.environ["OMADA_PASSWORD"]
-    site = os.environ.get("OMADA_SITE", "Default").strip() or "Default"
+    site = (site_override or os.environ.get("OMADA_SITE") or "Default").strip() or "Default"
     verify_ssl = _env_bool("OMADA_VERIFY_SSL", default=True)
 
     async with OmadaSiteClient(
@@ -60,9 +61,16 @@ async def list_devices(as_json: bool = False) -> int:
     return 0
 
 
-def main() -> int:
-    as_json = "--json" in sys.argv[1:]
-    return asyncio.run(list_devices(as_json=as_json))
+def _parse_args(argv: list[str]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="List TP-Link Omada SDN controller devices.")
+    parser.add_argument("--json", action="store_true", help="Output device inventory as JSON.")
+    parser.add_argument("--site", default=None, help="Override OMADA_SITE for this run.")
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = _parse_args(sys.argv[1:] if argv is None else argv)
+    return asyncio.run(list_devices(site_override=args.site, as_json=args.json))
 
 
 if __name__ == "__main__":

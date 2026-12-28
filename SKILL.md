@@ -23,7 +23,7 @@ Interact with TP-Link Omada SDN Controllers using `tplink-omada-client` (async P
 2. Prefer the `omada` CLI for read-only checks and controller targeting before writing scripts; see `references/cli-commands.md`.
 3. Store controller URLs, credentials, and site names in environment variables or an untracked XDG/local config file outside version control.
 4. For async automation and typed VLAN workflows (`OmadaSiteClient`, `VlanCreate`, `VlanUpdate`, preview helpers), see `references/python-api.md`.
-5. For a quick read-only device inventory script, see `examples/list_devices.py`.
+5. For a quick read-only device inventory script, see `examples/list_devices.py` (supports `--json` and `--site`).
 6. Confirm destructive or state-changing actions (VLAN deletion, certificate upload, firmware updates) with the user before execution.
 
 ## Gotchas
