@@ -148,3 +148,17 @@ def safe_list(val: Any) -> list[Any]:
 def safe_dict(val: Any) -> dict[str, Any]:
     """Safely return a dictionary from an Omada raw_data/payload attribute."""
     return val if isinstance(val, dict) else {}
+
+import re as _re
+
+_SECRET_PATTERNS = (
+    _re.compile(r"(?i)(password|passwd|token|secret|psk|api[_-]?key|authorization)\s*[:=]\s*\S+"),
+    _re.compile(r"(?i)bearer\s+[a-z0-9._-]+"),
+)
+
+def redact_text(text: str) -> str:
+    """Redact passwords, tokens, PSKs, and bearer strings from output."""
+    out = text
+    for pat in _SECRET_PATTERNS:
+        out = pat.sub(lambda m: f"{m.group(0).split('=')[0].split(':')[0]}=[REDACTED]", out)
+    return out

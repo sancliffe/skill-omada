@@ -13,7 +13,7 @@ import pytest
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EXAMPLES = sorted(p for p in (ROOT / "examples").glob("*.py") if p.name != "_common.py")
 OFFLINE = {"cli_profile_audit", "omada_config_diff", "ssid_security_audit", "vlan_cert_guardrails",
-           "pcap_helper", "network_check_triage", "incident_timeline", "security_state_audit", "triage_decision_tree"}
+           "pcap_helper", "network_check_triage", "incident_timeline", "wan_loss_triage", "offline_device_triage", "roaming_drop_triage", "security_state_audit", "triage_decision_tree"}
 LIVE = [p for p in EXAMPLES if p.stem not in OFFLINE]
 
 
@@ -146,3 +146,27 @@ def test_incident_timeline(tmp_path, capsys) -> None:
     assert (report["event_count"], report["unparsed_rows"]) == (1, 1)
     assert report["events"][0]["categories"] == ["dhcp"]
     assert main([str(export), "--at", "2026-01-01T10:00:00Z", "--time-field", "nope"]) == 2
+
+
+def test_new_diagnostic_faulty_examples() -> None:
+    roaming = runpy.run_path(str(ROOT / "examples/roaming_drop_triage.py"))
+    r_out = roaming["analyze_wireless_clients"]([
+        {"name": "phone", "mac": "aa:bb:cc:dd:ee:01", "ap": "ap-hall", "band": "5GHz-1", "rssi": -85},
+    ])
+    assert r_out["roaming_drop_candidates"] == 1
+    assert "802.11k/v/r fast-roaming transition history" in r_out["not_checked"]
+
+    offline = runpy.run_path(str(ROOT / "examples/offline_device_triage.py"))
+    o_out = offline["summarize_device_health"](
+        [{"name": "ap-patio", "type": "ap", "mac": "aa:bb:cc:dd:ee:02", "category": "ISOLATED"}],
+        [{"switch": "sw1", "port": 3, "supports_poe": True, "poe_active": False}],
+    )
+    assert o_out["offline_count"] == 1
+    assert o_out["poe_inactive_count"] == 1
+
+    wan = runpy.run_path(str(ROOT / "examples/wan_loss_triage.py"))
+    w_out = wan["assess_wan_ports"]([
+        {"gateway": "gw1", "port": "WAN1", "link": "LINK_DOWN", "internet_connected": False},
+    ])
+    assert w_out["offline_wan_count"] == 1
+    assert w_out["failover_ready"] is False

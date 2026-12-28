@@ -1,3 +1,9 @@
+## Unreleased (Symptom-First Diagnostics & Redaction Upgrade)
+- Added `examples/roaming_drop_triage.py`, `examples/offline_device_triage.py`, and `examples/wan_loss_triage.py`.
+- Added `redact_text` helper to `examples/_common.py`.
+- Rewrote `SKILL.md` for symptom-first triggering and concise routing; expanded `references/diagnostics.md` with playbooks.
+- Added faulty-example unit tests in `tests/test_examples.py`.
+
 ## Unreleased (Diagnostics & Agent Workflow Upgrade)
 - Added `examples/security_state_audit.py` for offline security/IDS/ACL/session-timeout triage.
 - Added `examples/triage_decision_tree.py` for deterministic symptom-to-script routing in Antigravity and Gemini.

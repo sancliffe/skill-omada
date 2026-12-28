@@ -1,40 +1,33 @@
-# Active Troubleshooting
+# Omada Troubleshooting Playbooks
 
-`tplink-omada-client` 1.5.15 has no calls for Network Check, Packet Capture, Terminal, logs, insights, or attack-defense/IDS state. Those steps are done by a person in the Omada UI. The scripts here prepare them or interpret what was found.
+All live scripts are read-only. If `tplink-omada-client` 1.5.15 does not expose a metric, report `"not checked"`. Redact passwords, tokens, and PSKs before sharing outputs.
 
-## Guardrails
+## 1. Wi-Fi Clients Dropping While Roaming
+- **Evidence:**
+  - Script: `examples/roaming_drop_triage.py --json`, `examples/ap_radio_audit.py --json`, `examples/client_roaming_audit.py --json`.
+  - Manual UI: Fast roaming (802.11k/v/r) settings, client disconnect/deauth logs, DFS/radar events.
+- **Decision Tree:**
+  - Weak RSSI (<= -78 dBm) on edge clients -> check AP spacing, transmit power, and band steering.
+  - High interference/channel overlap -> inspect channel widths and neighboring APs.
+  - Clean RSSI/channels -> inspect client logs and OS/driver roaming behavior.
+- **Confirm / Rule Out:** Confirmed by correlated RSSI drops and AP handoff gaps; ruled out if stationary clients and wired hosts are unaffected and RSSI stays strong.
 
-- Start read-only. The live scripts only read.
-- Ask the user before high-count pings, captures on several APs, or any Terminal/CLI session.
-- Redact passwords, tokens and PSKs before sharing output or exports. Reports include MAC addresses, IPs and client names.
+## 2. AP or Switch Going Offline
+- **Evidence:**
+  - Script: `examples/offline_device_triage.py --json`, `examples/mesh_isolation_audit.py --json`, `examples/poe_port_audit.py --json`, `examples/switch_port_audit.py --down-only --json`.
+  - Manual UI: Switch PoE datasheet budget, cable/TDR diagnostics, controller event log.
+- **Decision Tree:**
+  - Switch port down or PoE inactive -> suspect cabling, link flap, or power budget exhaustion.
+  - Switch online, AP isolated/wireless uplink -> suspect uplink drop or mesh fallback.
+  - All devices healthy now -> inspect `incident_timeline.py` around last heartbeat miss.
+- **Confirm / Rule Out:** Confirmed by power/link state transitions matching outage timestamps; ruled out if PoE draw is within budget and uplink ports remain UP continuously.
 
-## Triage order
-
-1. `python3 examples/diagnostic_triage.py --json`
-2. Pick the branch below.
-
-| Symptom | Check | Then |
-| --- | --- | --- |
-| AP offline or isolated | `mesh_isolation_audit.py` | Uplink, PoE (`poe_port_audit.py`), then mesh settings in the UI |
-| Slow or lossy | Network Check, then `network_check_triage.py` | Follow its next step |
-| DHCP, DNS, portal, VoIP faults | `pcap_helper.py`, then Packet Capture | Open the `.pcap` in Wireshark |
-| Intermittent outage | Save Events/Alerts as CSV or JSON, then `incident_timeline.py` | Compare categories around the time |
-| Traffic wrongly blocked, sessions dropping | `security_state_audit.py` + UI: Attack Defense, IDS/IPS lists, session timeouts | Confirm the matching event before changing a rule |
-| Unclear starting point | `triage_decision_tree.py --symptom <key> --json` | Execute the listed read-only checks first |
-| Behavior differs from GUI config | `cli_profile_audit.py` on the Site/Device CLI profile | See precedence in `cli-commands.md` |
-
-## Tool limits (TP-Link FAQ, controller v5.9 to v6)
-
-Source: https://support.omadanetworks.com/uk/document/13194/
-
-- Packet Capture: 68-1000 bytes per packet, 1-300 seconds; file kept 10 minutes, at most 3 downloads.
-- AP capture works from controller v5.9. Gateway and switch capture needs Omada Pro; switches capture only CPU-bound packets.
-- 802.11 air-interface capture is not supported.
-
-## Terminal pre-checks
-
-Before a Terminal session or CLI profile change: record the current state (`switch_port_audit.py --json`), note which profiles the controller pushes, and have a way back in if the management VLAN or uplink changes.
-
-## Still manual
-
-Radar/DFS events, ARP connectivity detection targets, routing table, port forwarding status, threat management.
+## 3. Intermittent Internet Loss
+- **Evidence:**
+  - Script: `examples/wan_loss_triage.py --json`, `examples/diagnostic_triage.py --json`, `examples/wan_failover_audit.py --json`, `examples/network_check_triage.py --json`.
+  - Manual UI: `Tools > Network Check` (after user approval), ISP modem/ONT status, `Insights > Routing Table`.
+- **Decision Tree:**
+  - WAN port link/internet down -> suspect ISP/ONT/gateway WAN interface.
+  - WAN up, high external loss -> suspect upstream transit or DNS resolver.
+  - LAN/gateway loss while WAN up -> suspect internal switching, VLAN/DHCP, or firewall/IDS drops (`security_state_audit.py`).
+- **Confirm / Rule Out:** Confirmed by WAN state flaps or correlated packet-loss spikes; ruled out if external pings and gateway WAN stay clean while local DNS/DHCP succeeds.
