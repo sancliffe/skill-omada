@@ -7,16 +7,16 @@ Async Python patterns for TP-Link Omada SDN Controllers (`1.5.15`, Python 3.13+,
 ```python
 import asyncio
 import os
-from tplink_omada_client import OmadaSiteClient
+from tplink_omada_client import OmadaClient
 
 
 async def main() -> None:
-    async with OmadaSiteClient(
-        url=os.environ["OMADA_URL"],
-        username=os.environ["OMADA_USERNAME"],
-        password=os.environ["OMADA_PASSWORD"],
-        site=os.environ.get("OMADA_SITE", "Default"),
-    ) as client:
+    async with OmadaClient(
+        os.environ["OMADA_URL"],
+        os.environ["OMADA_USERNAME"],
+        os.environ["OMADA_PASSWORD"],
+    ) as controller:
+        client = await controller.get_site_client(os.environ.get("OMADA_SITE", "Default"))
         devices = await client.get_devices()
         for device in devices:
             print(device.name, device.model, device.mac)

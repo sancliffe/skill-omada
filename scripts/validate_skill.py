@@ -1,61 +1,58 @@
 #!/usr/bin/env python3
-"""Offline validator for skill-omada structure, frontmatter, gitignore, and Python syntax."""
+"""Offline checks: required files, SKILL.md frontmatter, .gitignore, referenced scripts, Python syntax."""
 
 from __future__ import annotations
 
 import ast
 import pathlib
+import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-REQUIRED_FILES = [
-    "SKILL.md",
-    "README.md",
-    "CHANGELOG.md",
-    ".gitignore",
-    "scripts/check_env.py",
-    "examples/list_devices.py",
-    "examples/topology_summary.py",
-]
+REQUIRED = ("SKILL.md", "README.md", "CHANGELOG.md", "LICENSE", ".gitignore", "examples/_common.py")
 
 
-def validate() -> list[str]:
-    errors: list[str] = []
-    for rel in REQUIRED_FILES:
-        if not (ROOT / rel).is_file():
-            errors.append(f"Missing required file: {rel}")
+def check(root: pathlib.Path = ROOT) -> list[str]:
+    errors = [f"missing {name}" for name in REQUIRED if not (root / name).is_file()]
 
-    skill_md = ROOT / "SKILL.md"
-    if skill_md.is_file():
-        text = skill_md.read_text(encoding="utf-8")
-        if not text.startswith("---\n"):
-            errors.append("SKILL.md missing YAML frontmatter opener")
-        elif "\n---\n" not in text[4:]:
-            errors.append("SKILL.md missing YAML frontmatter closer")
+    skill = root / "SKILL.md"
+    if skill.is_file():
+        match = re.match(r"---\n(.*?)\n---\n", skill.read_text(encoding="utf-8"), re.DOTALL)
+        if not match:
+            errors.append("SKILL.md has no YAML frontmatter")
+        else:
+            for key in ("name", "description"):
+                if not re.search(rf"^{key}:\s*\S", match.group(1), re.MULTILINE):
+                    errors.append(f"SKILL.md frontmatter lacks {key}")
 
-    gitignore = ROOT / ".gitignore"
-    if gitignore.is_file():
-        gi_text = gitignore.read_text(encoding="utf-8")
-        if "```" in gi_text:
-            errors.append(".gitignore contains Markdown fence wrappers")
+    gitignore = root / ".gitignore"
+    if gitignore.is_file() and "```" in gitignore.read_text(encoding="utf-8"):
+        errors.append(".gitignore contains Markdown fence wrappers")
 
-    for py_path in sorted(ROOT.rglob("*.py")):
+    for doc in ("SKILL.md", "README.md"):
+        path = root / doc
+        if path.is_file():
+            for name in set(re.findall(r"\b([a-z_]+_(?:audit|check|summary|report|devices|diagnostics)\.py)", path.read_text(encoding="utf-8"))):
+                if not any((root / d / name).is_file() for d in ("examples", "scripts")):
+                    errors.append(f"{doc} refers to missing script {name}")
+
+    for path in sorted(root.rglob("*.py")):
+        if ".venv" in path.parts:
+            continue
         try:
-            ast.parse(py_path.read_text(encoding="utf-8"))
-        except SyntaxError as exc:
-            errors.append(f"Syntax error in {py_path.relative_to(ROOT)}: {exc}")
-
+            ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        except SyntaxError as err:
+            errors.append(f"{path.relative_to(root)}: {err}")
     return errors
 
 
 def main() -> int:
-    errors = validate()
-    if errors:
-        for err in errors:
-            print(f"ERROR: {err}", file=sys.stderr)
-        return 1
-    print(f"OK: validated {ROOT.name}")
-    return 0
+    errors = check()
+    for error in errors:
+        print(f"ERROR: {error}")
+    if not errors:
+        print("Skill bundle OK")
+    return 1 if errors else 0
 
 
 if __name__ == "__main__":

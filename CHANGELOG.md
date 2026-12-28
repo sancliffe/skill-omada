@@ -1,9 +1,20 @@
 # Changelog
 
-## Unreleased (AP Radio Audit, Validator & Import Bugfix)
+## Unreleased (Connection Bugfix, AP Radio Audit, Validator)
 
-- Fixed `examples/dhcp_audit.py` to add a `sys.path` fallback for `_common` when run directly outside `examples/`.
-- Added `examples/ap_radio_audit.py` (`--json`, `--site`) for read-only AP and radio channel auditing.
-- Added `scripts/validate_skill.py` for offline frontmatter, `.gitignore`, required-file, and AST syntax validation.
-- Expanded `tests/test_examples.py` to execute `scripts/validate_skill.py`.
+- Fixed every example: they passed a URL and password to `OmadaSiteClient` and failed with `TypeError` on connect. They now use `OmadaClient.get_site_client()`.
+- Replaced calls to methods that do not exist (`get_clients`, `get_vlans`, `get_wan_ports`, `get_vpn_list`), which `hasattr` guards had turned into zero counts.
+- Removed `examples/rogue_ap_audit.py`: the library has no rogue AP scan, so it always reported none.
+- Added `examples/ap_radio_audit.py` and `scripts/validate_skill.py`.
+- Added end-to-end example tests against a fake controller.
+- Removed the Markdown fence from `.gitignore`.
+- `firmware_check.py --channel` now defaults to the controller's configured channel.
+- Updated `SKILL.md`, `README.md`, and `references/python-api.md`.
+
+## Unreleased (DHCP Audit, Shared Helpers, Tests & Bug Check)
+
+- Added `examples/_common.py` to centralize environment parsing, `OmadaSiteClient` construction, and `--json`/`--site` CLI flags.
+- Added `examples/dhcp_audit.py` (`--json`, `--site`) for read-only DHCP reservation and LAN subnet reporting.
+- Added `tests/test_examples.py` for AST compile validation and `--help` contract checks.
+- Audited all existing example scripts for syntax errors and cleaned `.gitignore` (removing Markdown fence wrappers).
 - Updated `SKILL.md` and `README.md`.

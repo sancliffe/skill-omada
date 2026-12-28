@@ -1,14 +1,25 @@
 #!/usr/bin/env python3
-"""Shared CLI, environment, and Omada client helpers for read-only examples."""
+"""Shared CLI, environment, and connection helpers for the read-only examples."""
 
 from __future__ import annotations
 
 import argparse
+import asyncio
+import json
 import os
 import sys
+from collections.abc import Awaitable, Callable
 from typing import Any
 
-from tplink_omada_client import OmadaSiteClient
+try:
+    from tplink_omada_client import OmadaClient, OmadaSiteClient
+    from tplink_omada_client.exceptions import OmadaClientException
+except ImportError:  # keep --help usable without the library
+    OmadaClient = OmadaSiteClient = None
+    OmadaClientException = None
+
+# A collector returns the JSON payload and the lines of the text report.
+Collector = Callable[[Any, Any], Awaitable[tuple[dict[str, Any], list[str]]]]
 
 
 def env_bool(name: str, default: bool = True) -> bool:
@@ -18,41 +29,44 @@ def env_bool(name: str, default: bool = True) -> bool:
     return raw.strip().lower() in {"1", "true", "yes", "on"}
 
 
-def build_arg_parser(description: str, *, extra_flags: list[tuple[str, dict[str, Any]]] | None = None) -> argparse.ArgumentParser:
+def build_arg_parser(description: str) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--json", action="store_true", help="Output report as JSON.")
     parser.add_argument("--site", default=None, help="Override OMADA_SITE for this run.")
-    if extra_flags:
-        for flag, kwargs in extra_flags:
-            parser.add_argument(flag, **kwargs)
     return parser
 
 
-def create_site_client(site_override: str | None = None) -> tuple[str, OmadaSiteClient] | None:
+async def _run(collect: Collector, site: str) -> tuple[dict[str, Any], list[str]]:
+    async with OmadaClient(
+        os.environ["OMADA_URL"].strip(),
+        os.environ["OMADA_USERNAME"],
+        os.environ["OMADA_PASSWORD"],
+        verify_ssl=env_bool("OMADA_VERIFY_SSL"),
+    ) as controller:
+        return await collect(await controller.get_site_client(site), controller)
+
+
+def run_audit(args: argparse.Namespace, collect: Collector) -> int:
+    """Connect, run the collector, and print its report. Returns the exit code."""
     missing = [k for k in ("OMADA_URL", "OMADA_USERNAME", "OMADA_PASSWORD") if not os.environ.get(k)]
     if missing:
         print(f"Missing required environment variables: {', '.join(missing)}", file=sys.stderr)
-        return None
+        return 2
+    if OmadaClient is None:
+        print("tplink-omada-client is not installed (Python 3.13+ required).", file=sys.stderr)
+        return 2
 
-    url = os.environ["OMADA_URL"].strip()
-    username = os.environ["OMADA_USERNAME"]
-    password = os.environ["OMADA_PASSWORD"]
-    site = (site_override or os.environ.get("OMADA_SITE") or "Default").strip() or "Default"
-    verify_ssl = env_bool("OMADA_VERIFY_SSL", default=True)
+    site = (args.site or os.environ.get("OMADA_SITE") or "Default").strip() or "Default"
+    try:
+        payload, lines = asyncio.run(_run(collect, site))
+    except OmadaClientException as err:
+        print(f"Omada request failed: {type(err).__name__}: {err}", file=sys.stderr)
+        return 1
 
-    client = OmadaSiteClient(
-        url=url,
-        username=username,
-        password=password,
-        site=site,
-        verify_ssl=verify_ssl,
-    )
-    return site, client
-
-
-def safe_attr(obj: Any, *names: str, default: Any = None) -> Any:
-    for name in names:
-        val = getattr(obj, name, None)
-        if val is not None:
-            return val
-    return default
+    payload = {"site": site, **payload}
+    if args.json:
+        print(json.dumps(payload, indent=2))
+    else:
+        print(f"SITE: {site}")
+        print("\n".join(lines))
+    return 0

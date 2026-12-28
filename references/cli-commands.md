@@ -23,7 +23,7 @@ omada -t NAME target \
 ```bash
 omada devices
 omada switches
-omada poe
+omada poe DEVICE -p PORT   # read-only without --on/--off
 omada clients
 omada known-clients
 omada topology

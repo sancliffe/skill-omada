@@ -19,15 +19,17 @@ Interact with TP-Link Omada SDN Controllers using `tplink-omada-client` (async P
 - OS-level DNS, routing, or host firewall debugging unrelated to the Omada controller
 
 ## Steps
-1. Verify Python 3.13+ (`tplink-omada-client` v1.5+, verified against `1.5.15` source) and run `scripts/check_env.py` and `scripts/validate_skill.py`; avoid the unrelated `omada-client` package on PyPI.
+1. Verify Python 3.13+ (`tplink-omada-client` v1.5+, verified against `1.5.15` source) and run `scripts/check_env.py`; avoid the unrelated `omada-client` package on PyPI.
 2. Prefer the `omada` CLI for read-only checks and controller targeting before writing scripts; see `references/cli-commands.md`.
 3. Store controller URLs, credentials, and site names in environment variables or an untracked XDG/local config file (`0600` permissions) outside version control.
 4. For VLAN preview/apply gates, PFX certificate prompts, and routed LAN/DHCP validation, see `references/vlan-and-certs.md`.
 5. For async automation and typed VLAN/topology/client workflows (`OmadaSiteClient`, `VlanCreate`, `VlanUpdate`, preview helpers), see `references/python-api.md`.
-6. Use the read-only examples in `examples/`: `list_devices.py`, `topology_summary.py`, `poe_port_audit.py`, `client_diagnostics.py`, `vlan_audit.py`, `firmware_check.py`, `wan_vpn_audit.py`, `site_health_report.py`, `switch_port_audit.py`, `rogue_ap_audit.py`, `dhcp_audit.py`, and `ap_radio_audit.py` (all support `--json` and `--site`).
+6. Use the read-only examples in `examples/`: `list_devices.py`, `topology_summary.py`, `poe_port_audit.py`, `client_diagnostics.py`, `vlan_audit.py`, `firmware_check.py`, `wan_vpn_audit.py`, `site_health_report.py`, `switch_port_audit.py`, `dhcp_audit.py`, and `ap_radio_audit.py` (all support `--json` and `--site`). Build new scripts on `examples/_common.py`: connect with `OmadaClient`, then `get_site_client(name)`.
 7. Confirm destructive or state-changing actions (VLAN application/deletion, certificate upload, firmware updates, client block/reconnect, device reboot) with the user before execution.
 
 ## Gotchas
+- Do not construct `OmadaSiteClient` directly with a URL or password; it takes a site ID and an existing API connection.
+- `tplink-omada-client` 1.5.15 has no rogue AP scan; do not report zero rogue APs as a finding.
 - Never commit `omada.cfg`, `.env`, private keys, keystores, or Omada export spreadsheets/support bundles.
 - Escape literal `%` characters as `%%` when editing INI config files directly; prompt-entered passwords do not need escaping.
 - Firmware update requests on software controllers or restricted devices can be rejected; verify status in the Omada UI.

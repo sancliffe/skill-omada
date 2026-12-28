@@ -1,71 +1,59 @@
 #!/usr/bin/env python3
-"""Read-only AP and wireless radio inventory audit for TP-Link Omada SDN sites."""
+"""Read-only Omada access point and radio channel audit."""
 
 from __future__ import annotations
 
-import asyncio
-import json
 import pathlib
 import sys
 from typing import Any
 
-_EXAMPLES_DIR = pathlib.Path(__file__).resolve().parent
-if str(_EXAMPLES_DIR) not in sys.path:
-    sys.path.insert(0, str(_EXAMPLES_DIR))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
-from _common import build_arg_parser, create_site_client, safe_attr
+from _common import build_arg_parser, run_audit  # noqa: E402
 
 
-def _ap_row(device: Any) -> dict[str, Any]:
-    return {
-        "name": str(safe_attr(device, "name", "device_name", default="<unnamed>")),
-        "model": str(safe_attr(device, "model", default="<unknown>")),
-        "mac": str(safe_attr(device, "mac", default="<no-mac>")),
-        "ip": str(safe_attr(device, "ip", default="<no-ip>")),
-        "status": str(safe_attr(device, "status", default="<unknown>")),
-        "channel_2g": safe_attr(device, "channel_2g", "radio_2g_channel"),
-        "channel_5g": safe_attr(device, "channel_5g", "radio_5g_channel"),
-    }
-
-
-async def audit_ap_radios(site_override: str | None = None, as_json: bool = False) -> int:
-    ctx = create_site_client(site_override)
-    if ctx is None:
-        return 2
-    site, client = ctx
-
-    async with client:
-        devices = await client.get_devices()
-
-    aps = [
-        _ap_row(d)
-        for d in devices
-        if str(safe_attr(d, "type", default="")).lower() in {"ap", "eap"}
-        or str(safe_attr(d, "model", default="")).upper().startswith("EAP")
-    ]
-
-    payload = {
-        "site": site,
-        "total_devices": len(devices),
-        "ap_count": len(aps),
-        "aps": aps,
-    }
-    if as_json:
-        print(json.dumps(payload, indent=2))
-    else:
-        print(f"SITE: {site} APS: {len(aps)}/{len(devices)}")
-        for row in aps:
-            print(
-                f"{row['name']}\t{row['model']}\t{row['mac']}\t"
-                f"2g={row['channel_2g']}\t5g={row['channel_5g']}"
-            )
-    return 0
+async def collect(site: Any, controller: Any) -> tuple[dict[str, Any], list[str]]:
+    aps = []
+    for device in await site.get_devices():
+        if device.type != "ap":
+            continue
+        entry: dict[str, Any] = {"name": device.name, "mac": device.mac, "model": device.model,
+                                 "status": device.status_category.name, "radios": []}
+        aps.append(entry)
+        if entry["status"] != "CONNECTED":
+            continue
+        ap = await site.get_access_point(device)
+        channel_lists = await site.get_access_point_channels(ap)
+        for band in ap.radio_bands:
+            settings = ap.radio_settings(band)
+            live = ap.radio_status(band)
+            # Settings hold a 1-based index, not a channel number. Channel lists are ordered by band.
+            available = channel_lists[band.value].channels if band.value < len(channel_lists) else []
+            number = next((c.channel for c in available if c.index == settings.channel_index), None)
+            entry["radios"].append({
+                "band": band.name,
+                "enabled": settings.radio_enabled,
+                "configured_channel": "auto" if settings.auto_channel else number,
+                "configured_width": settings.channel_width.name,
+                "live_channel": live.actual_channel if live else None,
+                "live_width": live.band_width if live else None,
+                "interference_pct": live.interference_utilization if live else None,
+            })
+    lines = [f"ACCESS_POINTS: {len(aps)}"]
+    for ap_row in aps:
+        lines.append(f"{ap_row['name']}\t{ap_row['model']}\t{ap_row['status']}")
+        lines += [
+            f"  {r['band']}\tenabled={r['enabled']}\tset={r['configured_channel']}\tlive={r['live_channel']}"
+            f"\twidth={r['live_width']}\tinterference={r['interference_pct']}"
+            for r in ap_row["radios"]
+        ]
+    return {"ap_count": len(aps), "access_points": aps}, lines
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = build_arg_parser("Read-only Omada AP and radio inventory audit.")
-    args = parser.parse_args(sys.argv[1:] if argv is None else argv)
-    return asyncio.run(audit_ap_radios(site_override=args.site, as_json=args.json))
+    parser = build_arg_parser(__doc__)
+    args = parser.parse_args(argv)
+    return run_audit(args, collect)
 
 
 if __name__ == "__main__":
