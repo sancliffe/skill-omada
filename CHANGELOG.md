@@ -1,7 +1,7 @@
 # Changelog
 
-## Unreleased (Topology Example & Feature Additions)
+## Unreleased (PoE/Switch Audit & CLI Additions)
 
-- Added `examples/topology_summary.py` with `--json` and `--site` flags for read-only device, client, and topology summaries.
-- Updated `SKILL.md`, `README.md`, and `references/python-api.md` to reference the new topology example.
-- Kept `.gitignore` clean with Omada export and archive ignore rules.
+- Added `examples/poe_port_audit.py` (`--json` and `--site`) for read-only switch/gateway and PoE power reporting.
+- Added `omada switches` and `omada poe` examples to `references/cli-commands.md`.
+- Updated `SKILL.md`, `README.md`, and `references/python-api.md` to reference the new audit script.

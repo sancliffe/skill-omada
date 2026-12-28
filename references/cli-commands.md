@@ -22,6 +22,8 @@ omada -t NAME target \
 
 ```bash
 omada devices
+omada switches
+omada poe
 omada clients
 omada known-clients
 omada topology

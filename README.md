@@ -16,6 +16,7 @@ Skill bundle, CLI notes, and async Python examples for managing TP-Link Omada SD
 - `scripts/check_env.py` — Environment, package hygiene, and XDG/env check
 - `examples/list_devices.py` — Read-only async device inventory script (`--json` and `--site` supported)
 - `examples/topology_summary.py` — Read-only site topology, device, and client count script (`--json` and `--site` supported)
+- `examples/poe_port_audit.py` — Read-only switch and PoE audit script (`--json` and `--site` supported)
 - `CHANGELOG.md` — Summary of skill and repository updates
 - `.gitignore` — Ignores credentials, keystores, Python caches, and Omada export files
 
@@ -30,4 +31,5 @@ pip install tplink-omada-client
 python3 scripts/check_env.py
 python3 examples/list_devices.py --site Default --json
 python3 examples/topology_summary.py --site Default --json
+python3 examples/poe_port_audit.py --site Default --json
 ```
