@@ -1,3 +1,8 @@
+## Unreleased (Gitignore Cleanup & Offline Snapshot Diff)
+
+- Cleaned `.gitignore` to remove Markdown fence wrappers so `scripts/validate_skill.py` passes.
+- Added `examples/omada_config_diff.py` for offline JSON snapshot comparison across audit runs.
+
 ## Unreleased (Bug Fix, SDN v5.14 Notes & Readiness Audit)
 
 - Fixed `examples/rogue_ap_audit.py` to use `examples/_common.py` (`build_arg_parser` and `run_audit`) instead of missing helper imports.
