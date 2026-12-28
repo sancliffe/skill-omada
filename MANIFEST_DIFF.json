@@ -1,0 +1,18 @@
+{
+  "source_archive": "skill-omada-main.zip",
+  "note": "Original binary archive was not present in the execution environment; added files are included below and original 56-entry manifest is recorded for reference.",
+  "added_or_updated_files": [
+    "CHANGELOG.md",
+    "MANIFEST_DIFF.json",
+    "README.md",
+    "SKILL.md",
+    "examples/diagnostic_bundle_triage.py",
+    "references/diagnostic-evidence-contract.md",
+    "references/troubleshooting-matrix.md",
+    "scripts/collect_diagnostics.py",
+    "tests/test_diagnostics.py",
+    "workflows/evidence-collection.md",
+    "workflows/triage-workflow.md"
+  ],
+  "original_entry_count": 56
+}
