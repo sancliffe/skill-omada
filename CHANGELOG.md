@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased (Switch Port Audit, Rogue AP Audit & .gitignore Cleanup)
+## Unreleased (DHCP Audit, Shared Helpers, Tests & Bug Check)
 
-- Added `examples/switch_port_audit.py` (`--json`, `--site`, `--down-only`) for read-only switch port link-state and PoE auditing.
-- Added `examples/rogue_ap_audit.py` (`--json`, `--site`) for read-only rogue AP and managed EAP inventory checks.
-- Cleaned `.gitignore` to remove Markdown fence wrappers and ignore Omada export spreadsheets, support bundles, and archives.
-- Updated `SKILL.md` and `README.md` to reference the new audit examples.
+- Added `examples/_common.py` to centralize environment parsing, `OmadaSiteClient` construction, and `--json`/`--site` CLI flags.
+- Added `examples/dhcp_audit.py` (`--json`, `--site`) for read-only DHCP reservation and LAN subnet reporting.
+- Added `tests/test_examples.py` for AST compile validation and `--help` contract checks.
+- Audited all existing example scripts for syntax errors and cleaned `.gitignore` (removing Markdown fence wrappers).
+- Updated `SKILL.md` and `README.md`.
