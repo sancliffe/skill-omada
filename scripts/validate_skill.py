@@ -32,7 +32,7 @@ def check(root: pathlib.Path = ROOT) -> list[str]:
     for doc in ("SKILL.md", "README.md"):
         path = root / doc
         if path.is_file():
-            for name in set(re.findall(r"\b([a-z_]+_(?:audit|check|summary|report|devices|diagnostics)\.py)", path.read_text(encoding="utf-8"))):
+            for name in set(re.findall(r"\b([a-z_]+_(?:audit|check|summary|report|devices|diagnostics|helper|triage|timeline|guardrails|diff)\.py)", path.read_text(encoding="utf-8"))):
                 if not any((root / d / name).is_file() for d in ("examples", "scripts")):
                     errors.append(f"{doc} refers to missing script {name}")
 

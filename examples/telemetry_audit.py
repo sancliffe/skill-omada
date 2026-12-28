@@ -99,7 +99,7 @@ async def collect(site: Any, controller: Any) -> tuple[dict[str, Any], list[str]
 def main(argv: list[str] | None = None) -> int:
     parser = build_arg_parser("Gather read-only Omada telemetry metrics (devices, PoE, clients, WAN).")
     args = parser.parse_args(argv)
-    return run_audit(collect, site_override=args.site, as_json=args.json)
+    return run_audit(args, collect)
 
 
 if __name__ == "__main__":

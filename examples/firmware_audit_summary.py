@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only Omada firmware inventory and upgrade-readiness summary."""
+"""Read-only device firmware versions and upgrade availability."""
 
 from __future__ import annotations
 
@@ -9,44 +9,26 @@ from typing import Any
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
-from _common import build_arg_parser, run_audit, safe_attr, status_name  # noqa: E402
+from _common import build_arg_parser, run_audit  # noqa: E402
 
 
 async def collect(site: Any, controller: Any) -> tuple[dict[str, Any], list[str]]:
-    devices = await site.get_devices()
-    rows: list[dict[str, Any]] = []
-    upgradeable = 0
-
-    for dev in devices:
-        fw_ver = str(safe_attr(dev, "firmware", "fw_version", "version", default="unknown"))
-        has_update = bool(safe_attr(dev, "fw_update", "has_update", "upgrade_available", default=False))
-        if has_update:
-            upgradeable += 1
-        rows.append({
-            "name": str(safe_attr(dev, "name", default="<unnamed>")),
-            "type": str(safe_attr(dev, "type", default="unknown")),
-            "model": str(safe_attr(dev, "model", default="unknown")),
-            "status": status_name(dev, "status_category", "UNKNOWN"),
-            "firmware": fw_ver,
-            "upgrade_available": has_update,
-        })
-
-    payload = {
-        "device_count": len(rows),
-        "upgrade_available_count": upgradeable,
-        "devices": rows,
-    }
-    lines = [
-        f"{r['name']}\t{r['type']}\t{r['model']}\tstatus={r['status']}\tfw={r['firmware']}\tupdate={r['upgrade_available']}"
-        for r in rows
-    ]
+    rows = []
+    for d in await site.get_devices():
+        connected = d.status_category.name == "CONNECTED"
+        rows.append({"name": d.name, "type": d.type, "model": d.model, "status": d.status_category.name,
+                     "firmware": d.raw_data.get("firmwareVersion", "unknown"),
+                     "upgrade_available": d.need_upgrade if connected else None})
+    count = sum(1 for r in rows if r["upgrade_available"])
+    payload = {"device_count": len(rows), "upgrade_available_count": count, "devices": rows}
+    lines = [f"{r['name']}\t{r['model']}\tstatus={r['status']}\tfw={r['firmware']}\t"
+             f"update={r['upgrade_available']}" for r in rows]
     return payload, lines
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = build_arg_parser("Summarize Omada device firmware versions and update availability (read-only).")
-    args = parser.parse_args(argv)
-    return run_audit(collect, site_override=args.site, as_json=args.json)
+    args = build_arg_parser(__doc__).parse_args(argv)
+    return run_audit(args, collect)
 
 
 if __name__ == "__main__":

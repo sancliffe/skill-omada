@@ -1,3 +1,12 @@
+## Unreleased (Troubleshooting Diagnostics and Repairs)
+
+- Added `diagnostic_triage.py`, `mesh_isolation_audit.py`, `network_check_triage.py`, `pcap_helper.py`, `incident_timeline.py`, and `references/diagnostics.md`.
+- Fixed scripts that crashed on start (`run_audit` signature, `env_bool`, `OmadaSiteClient` construction, missing `safe_list` import).
+- Replaced calls to nonexistent methods and attributes that produced empty or zero results.
+- Removed `rogue_ap_audit.py` and `ssid_band_audit.py`: the library has no rogue AP or SSID calls, so both always reported none.
+- `poe_budget_audit.py` now takes budgets from `--budget`; `switch_trunk_audit.py` now reports aggregated ports, not LAG groups.
+- Removed Markdown wrappers from `.gitignore` and ignored `*.pcap`.
+
 ## Unreleased (Client Traffic Audit & safe_dict Helper)
 
 - Added `examples/client_traffic_audit.py` for read-only client RX/TX bandwidth sorting and top-talker summaries.

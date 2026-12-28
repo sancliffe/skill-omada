@@ -12,6 +12,7 @@ Skill bundle, CLI notes, and async Python examples for managing TP-Link Omada SD
 - `SKILL.md` — Skill entrypoint, YAML frontmatter, triggers, workflow, and safety guardrails
 - `references/cli-commands.md` — `omada` CLI targeting, firmware channels, VLAN preview/apply, and certificate notes
 - `references/vlan-and-certs.md` — VLAN preview scope gates, PFX password prompts, and routed LAN/DHCP warnings
+- `references/diagnostics.md` — Troubleshooting decision table, tool limits, and guardrails
 - `references/python-api.md` — Async `OmadaSiteClient` patterns, submodules, and typed VLAN notes
 - `scripts/check_env.py` — Environment, package hygiene, and XDG/env check
 - `examples/_common.py` — Shared env/client/argparse helpers for read-only example scripts
@@ -27,6 +28,26 @@ Skill bundle, CLI notes, and async Python examples for managing TP-Link Omada SD
 - `examples/ap_radio_audit.py` — Read-only access point and radio channel audit (`--json`, `--site`)
 - `scripts/validate_skill.py` — Offline bundle validation
 - `examples/dhcp_audit.py` — Read-only DHCP reservation and LAN subnet audit (`--json`, `--site`)
+- `examples/diagnostic_triage.py` — Read-only triage snapshot
+- `examples/mesh_isolation_audit.py` — AP isolation and wireless uplinks
+- `examples/network_check_triage.py` — Offline next steps from Network Check results
+- `examples/pcap_helper.py` — Offline capture filter builder
+- `examples/incident_timeline.py` — Offline log export windowing
+- `examples/acl_vpn_readiness_audit.py` — WAN and VPN policies
+- `examples/backup_readiness_audit.py` — Controller version and site count
+- `examples/client_roaming_audit.py` — Client RSSI and band
+- `examples/client_traffic_audit.py` — Top talkers
+- `examples/controller_info_audit.py` — Controller info and counts
+- `examples/dhcp_pool_audit.py` — Reservation duplicates
+- `examples/firmware_audit_summary.py` — Device firmware summary
+- `examples/poe_budget_audit.py` — PoE draw against supplied budgets
+- `examples/switch_trunk_audit.py` — Aggregated port link state
+- `examples/wan_failover_audit.py` — WAN internet state
+- `examples/telemetry_audit.py` — Telemetry counters
+- `examples/ssid_security_audit.py` — Offline SSID check
+- `examples/vlan_cert_guardrails.py` — Offline VLAN/certificate check
+- `examples/cli_profile_audit.py` — Offline CLI profile lint
+- `examples/omada_config_diff.py` — Offline snapshot diff
 - `tests/test_examples.py` — Validator, `--help`, and fake-controller end-to-end checks
 - `CHANGELOG.md` — Summary of skill and repository updates
 - `.gitignore` — Ignores credentials, keystores, Python caches, and Omada export files

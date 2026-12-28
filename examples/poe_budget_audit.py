@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only Omada PoE power budget and port-draw risk audit."""
+"""Read-only per-switch PoE draw. The library exposes no budget, so pass it with --budget."""
 
 from __future__ import annotations
 
@@ -9,51 +9,44 @@ from typing import Any
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
-from _common import build_arg_parser, run_audit, safe_attr, safe_float, status_name  # noqa: E402
+from _common import build_arg_parser, run_audit  # noqa: E402
 
 
-async def collect(site: Any, controller: Any) -> tuple[dict[str, Any], list[str]]:
-    devices = await site.get_devices()
-    switches: list[dict[str, Any]] = []
-    high_load_count = 0
+def parse_budget(text: str) -> tuple[str, float]:
+    name, sep, watts = text.rpartition("=")
+    if not sep or not name or float(watts) <= 0:
+        raise ValueError(text)
+    return name, float(watts)
 
-    for dev in devices:
-        dev_type = str(safe_attr(dev, "type", default="")).lower()
-        if "switch" not in dev_type and safe_attr(dev, "poe_budget", "poe_power") is None:
-            continue
-        budget = safe_float(safe_attr(dev, "poe_budget", "poe_max_power", default=0.0))
-        used = safe_float(safe_attr(dev, "poe_power", "poe_used", "poe_consumption", default=0.0))
-        util_pct = round((used / budget) * 100.0, 1) if budget > 0 else 0.0
-        high_load = budget > 0 and util_pct >= 80.0
-        if high_load:
-            high_load_count += 1
-        switches.append({
-            "name": str(safe_attr(dev, "name", default="<unnamed>")),
-            "model": str(safe_attr(dev, "model", default="unknown")),
-            "status": status_name(dev, "status_category", "UNKNOWN"),
-            "poe_used_w": used,
-            "poe_budget_w": budget,
-            "utilization_pct": util_pct,
-            "high_load_risk": high_load,
-        })
 
-    payload = {
-        "switch_count": len(switches),
-        "high_load_count": high_load_count,
-        "switches": switches,
-    }
-    lines = [
-        f"{s['name']}\t{s['model']}\tstatus={s['status']}\tpoe={s['poe_used_w']}/{s['poe_budget_w']}W "
-        f"({s['utilization_pct']}%)\trisk={s['high_load_risk']}"
-        for s in switches
-    ]
-    return payload, lines
+def _collector(budgets: dict[str, float]):
+    async def collect(site: Any, controller: Any) -> tuple[dict[str, Any], list[str]]:
+        rows = []
+        for d in await site.get_devices():
+            if d.type != "switch":
+                continue
+            used = 0.0
+            for p in await site.get_switch_ports(d):
+                if p.supports_poe and p.port_status.poe_active:
+                    used += p.port_status.poe_power or 0.0
+            budget = budgets.get(d.name)
+            pct = round(used / budget * 100, 1) if budget else None
+            rows.append({"name": d.name, "model": d.model, "poe_used_w": round(used, 2), "poe_budget_w": budget,
+                         "utilization_pct": pct, "high_load_risk": None if pct is None else pct >= 80})
+        payload = {"switch_count": len(rows), "high_load_count": sum(1 for r in rows if r["high_load_risk"]),
+                   "unmatched_budgets": sorted(set(budgets) - {r["name"] for r in rows}), "switches": rows}
+        lines = [f"{r['name']}\t{r['poe_used_w']}W\tbudget={r['poe_budget_w']}\tpct={r['utilization_pct']}" for r in rows]
+        return payload, lines
+
+    return collect
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = build_arg_parser("Audit Omada switch PoE power budgets and high-utilization risks (read-only).")
+    parser = build_arg_parser(__doc__)
+    parser.add_argument("--budget", action="append", default=[], type=parse_budget, metavar="SWITCH=WATTS",
+                        help="Datasheet PoE budget for a switch; repeatable.")
     args = parser.parse_args(argv)
-    return run_audit(collect, site_override=args.site, as_json=args.json)
+    return run_audit(args, _collector(dict(args.budget)))
 
 
 if __name__ == "__main__":

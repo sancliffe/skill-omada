@@ -1,76 +1,33 @@
 #!/usr/bin/env python3
-"""Read-only Omada SDN Controller info, SSL/target posture, and inventory audit."""
+"""Read-only controller version, TLS verification setting, and inventory counts."""
 
 from __future__ import annotations
 
-import asyncio
-import json
-import os
+import pathlib
 import sys
 from typing import Any
 
-from tplink_omada_client import OmadaSiteClient
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
-from _common import build_arg_parser, env_bool, env_bool, safe_attr
+from _common import build_arg_parser, env_bool, run_audit  # noqa: E402
 
 
-async def audit_controller(site_override: str | None = None, as_json: bool = False) -> int:
-    missing = env_bool()
-    if missing:
-        print(f"Missing required environment variables: {', '.join(missing)}", file=sys.stderr)
-        return 2
-
-    site = site_override or os.environ.get("OMADA_SITE", "Default")
-    verify_ssl = env_bool("OMADA_VERIFY_SSL", True)
-    controller_url = os.environ.get("OMADA_URL", "")
-
-    client = OmadaSiteClient(
-        url=controller_url,
-        username=os.environ["OMADA_USERNAME"],
-        password=os.environ["OMADA_PASSWORD"],
-        site=site,
-        verify_ssl=verify_ssl,
-    )
-
-    async with client:
-        devices = await client.get_devices() if hasattr(client, "get_devices") else []
-        clients = await client.get_connected_clients() if hasattr(client, "get_connected_clients") else []
-        ctrl_info = (
-            await client.get_controller_info()
-            if hasattr(client, "get_controller_info")
-            else None
-        )
-
-    payload: dict[str, Any] = {
-        "site": site,
-        "controller_url": controller_url,
-        "verify_ssl": verify_ssl,
-        "device_count": len(devices or []),
-        "connected_client_count": len(clients or []),
-        "controller": {
-            "version": safe_attr(ctrl_info, "controller_version", "version", default=None),
-            "model": safe_attr(ctrl_info, "model", default=None),
-            "api_version": safe_attr(ctrl_info, "api_version", default=None),
-        },
-    }
-
-    if as_json:
-        print(json.dumps(payload, indent=2, default=str))
-    else:
-        print(
-            f"Site: {site} | Devices: {payload['device_count']} | "
-            f"Clients: {payload['connected_client_count']} | verify_ssl={verify_ssl}"
-        )
-        if payload["controller"]["version"]:
-            print(f"  Controller version: {payload['controller']['version']}")
-    return 0
+async def collect(site: Any, controller: Any) -> tuple[dict[str, Any], list[str]]:
+    info = await controller.get_controller_info()
+    devices = await site.get_devices()
+    clients = len([c async for c in site.get_connected_clients()])
+    payload = {"verify_ssl": env_bool("OMADA_VERIFY_SSL"), "device_count": len(devices),
+               "connected_client_count": clients,
+               "controller": {"version": info.controller_version, "api_version": info.api_version}}
+    line = (f"version={info.controller_version} devices={len(devices)} clients={clients} "
+            f"verify_ssl={payload['verify_ssl']}")
+    return payload, [line]
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = build_arg_parser("Read-only Omada SDN Controller info and inventory audit.")
-    args = parser.parse_args(argv)
-    return asyncio.run(audit_controller(site_override=args.site, as_json=args.json))
+    args = build_arg_parser(__doc__).parse_args(argv)
+    return run_audit(args, collect)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

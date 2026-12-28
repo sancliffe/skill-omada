@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only Omada wireless client roaming, band, and RSSI hygiene audit."""
+"""Read-only wireless client RSSI and band snapshot (roaming history is not exposed)."""
 
 from __future__ import annotations
 
@@ -22,43 +22,30 @@ def classify_rssi(rssi: int | float | None) -> str:
     return "good"
 
 
-async def collect(site: Any, controller: Any) -> tuple[dict[str, Any], list[str]]:
-    clients: list[dict[str, Any]] = []
-    get_clients = getattr(site, "get_connected_clients", None)
-    if callable(get_clients):
-        async for c in get_clients():
-            if not getattr(c, "is_wireless", False):
-                continue
-            raw = getattr(c, "raw_data", {}) or {}
-            rssi = raw.get("rssi") if isinstance(raw, dict) else None
-            band = raw.get("radio") or raw.get("wifiMode") or "unknown" if isinstance(raw, dict) else "unknown"
-            entry = {
-                "name": raw.get("name") or raw.get("hostName") or "<unnamed>" if isinstance(raw, dict) else "<unnamed>",
-                "mac": getattr(c, "mac", ""),
-                "ssid": raw.get("ssid") if isinstance(raw, dict) else None,
-                "band": band,
-                "rssi": rssi,
-                "signal_health": classify_rssi(rssi),
-            }
-            clients.append(entry)
+BANDS = {0: "2.4GHz", 1: "5GHz-1", 2: "5GHz-2", 3: "6GHz"}
 
-    weak_count = sum(1 for c in clients if c["signal_health"] == "weak")
-    payload = {
-        "wireless_client_count": len(clients),
-        "weak_signal_count": weak_count,
-        "clients": clients,
-    }
-    lines = [
-        f"{c['name']}\t{c['mac']}\tssid={c['ssid']}\tband={c['band']}\trssi={c['rssi']}\t{c['signal_health']}"
-        for c in clients
-    ]
+
+async def collect(site: Any, controller: Any) -> tuple[dict[str, Any], list[str]]:
+    clients = []
+    async for c in site.get_connected_clients():
+        if not c.is_wireless:
+            continue
+        raw = c.raw_data
+        rssi = raw.get("rssi")
+        clients.append({"name": raw.get("name") or raw.get("hostName") or "<unnamed>", "mac": c.mac,
+                        "ssid": raw.get("ssid"), "ap": raw.get("apName"),
+                        "band": BANDS.get(raw.get("radioId"), "unknown"), "rssi": rssi,
+                        "signal_health": classify_rssi(rssi)})
+    weak = sum(1 for c in clients if c["signal_health"] == "weak")
+    payload = {"wireless_client_count": len(clients), "weak_signal_count": weak, "clients": clients}
+    lines = [f"{c['name']}\t{c['mac']}\tssid={c['ssid']}\tap={c['ap']}\tband={c['band']}\t"
+             f"rssi={c['rssi']}\t{c['signal_health']}" for c in clients]
     return payload, lines
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = build_arg_parser("Audit wireless client RSSI, band distribution, and roaming hygiene (read-only).")
-    args = parser.parse_args(argv)
-    return run_audit(collect, site_override=args.site, as_json=args.json)
+    args = build_arg_parser(__doc__).parse_args(argv)
+    return run_audit(args, collect)
 
 
 if __name__ == "__main__":
