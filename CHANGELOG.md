@@ -1,3 +1,9 @@
+## Unreleased (Bug Fix, SDN v5.14 Notes & Readiness Audit)
+
+- Fixed `examples/rogue_ap_audit.py` to use `examples/_common.py` (`build_arg_parser` and `run_audit`) instead of missing helper imports.
+- Added `examples/acl_vpn_readiness_audit.py` for read-only gateway WAN, VPN policy, and readiness checks.
+- Updated `references/cli-commands.md` with Omada SDN v5.14 Layer 3 adoption ports (`29810-29813`), discovery options, and site import compatibility notes.
+
 ## Unreleased (SSID Hygiene Audit & CLI Profile Summary Field)
 
 - Added `examples/ssid_security_audit.py` for offline SSID encryption, VLAN isolation, and guest client-isolation checks.

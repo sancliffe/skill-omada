@@ -71,3 +71,9 @@ omada set-certificate keystore.jks --format JKS
 
 - Note on Omada Doc 13080: Automated browsing returned a fetch error (`URL_FETCH_STATUS_MISC_ERROR`) for `https://support.omadanetworks.com/ca/document/13080/`; verify that reference manually if needed.
 - Use `python3 examples/controller_info_audit.py --json` for a quick controller/SSL/inventory check.
+
+## Omada SDN Controller v5.14 Discovery & Layer 3 Notes
+
+- Layer 3 adoption ports: TCP/UDP `29810-29813` (verify firewall/NAT rules before cross-subnet adoption).
+- Discovery methods across VLANs/subnets: Controller Inform URL, Omada Discovery Utility, or DHCP Option 138.
+- Site migration/import (v5.13.11.41+): match the first three version segments (`Major.Minor.Patch`).
