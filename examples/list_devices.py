@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import sys
 from typing import Any
@@ -18,16 +19,17 @@ def _env_bool(name: str, default: bool = True) -> bool:
     return raw.strip().lower() in {"1", "true", "yes", "on"}
 
 
-def _format_device(device: Any) -> str:
-    name = getattr(device, "name", None) or getattr(device, "device_name", None) or "<unnamed>"
-    model = getattr(device, "model", None) or "<unknown-model>"
-    mac = getattr(device, "mac", None) or "<no-mac>"
-    ip = getattr(device, "ip", None) or "<no-ip>"
-    status = getattr(device, "status", None) or getattr(device, "state", None) or "<unknown>"
-    return f"{name}\t{model}\t{mac}\t{ip}\t{status}"
+def _device_row(device: Any) -> dict[str, str]:
+    return {
+        "name": str(getattr(device, "name", None) or getattr(device, "device_name", None) or "<unnamed>"),
+        "model": str(getattr(device, "model", None) or "<unknown-model>"),
+        "mac": str(getattr(device, "mac", None) or "<no-mac>"),
+        "ip": str(getattr(device, "ip", None) or "<no-ip>"),
+        "status": str(getattr(device, "status", None) or getattr(device, "state", None) or "<unknown>"),
+    }
 
 
-async def list_devices() -> int:
+async def list_devices(as_json: bool = False) -> int:
     missing = [k for k in ("OMADA_URL", "OMADA_USERNAME", "OMADA_PASSWORD") if not os.environ.get(k)]
     if missing:
         print(f"Missing required environment variables: {', '.join(missing)}", file=sys.stderr)
@@ -48,14 +50,19 @@ async def list_devices() -> int:
     ) as client:
         devices = await client.get_devices()
 
-    print("NAME\tMODEL\tMAC\tIP\tSTATUS")
-    for device in devices:
-        print(_format_device(device))
+    rows = [_device_row(d) for d in devices]
+    if as_json:
+        print(json.dumps(rows, indent=2))
+    else:
+        print("NAME\tMODEL\tMAC\tIP\tSTATUS")
+        for r in rows:
+            print(f"{r['name']}\t{r['model']}\t{r['mac']}\t{r['ip']}\t{r['status']}")
     return 0
 
 
 def main() -> int:
-    return asyncio.run(list_devices())
+    as_json = "--json" in sys.argv[1:]
+    return asyncio.run(list_devices(as_json=as_json))
 
 
 if __name__ == "__main__":

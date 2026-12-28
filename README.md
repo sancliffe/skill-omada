@@ -13,7 +13,7 @@ Skill bundle, CLI notes, and async Python examples for managing TP-Link Omada SD
 - `references/cli-commands.md` — `omada` CLI targeting, inspection, certificate, and firmware notes
 - `references/python-api.md` — Async `OmadaSiteClient` patterns and typed VLAN notes
 - `scripts/check_env.py` — Environment, package hygiene, and XDG/env check
-- `examples/list_devices.py` — Read-only async device inventory script
+- `examples/list_devices.py` — Read-only async device inventory script (`--json` supported)
 - `CHANGELOG.md` — Summary of skill and repository updates
 - `.gitignore` — Ignores credentials, keystores, Python caches, and Omada export files
 
@@ -26,4 +26,5 @@ Skill bundle, CLI notes, and async Python examples for managing TP-Link Omada SD
 ```bash
 pip install tplink-omada-client
 python3 scripts/check_env.py
+python3 examples/list_devices.py --json
 ```
