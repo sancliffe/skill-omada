@@ -1,17 +1,17 @@
 {
   "source_archive": "skill-omada-main.zip",
-  "base_entry_count": 72,
-  "updated_at": "2026-12-28T04:34:32.181351+00:00",
+  "base_entry_count": 82,
+  "updated_at": "2026-12-28T04:43:07.425481+00:00",
   "added_or_updated_files": [
     "CHANGELOG.md",
     "MANIFEST_DIFF.json",
     "README.md",
     "SKILL.md",
-    "examples/handoff_pack_demo.py",
-    "references/drift-policy-contract.md",
-    "scripts/drift_guard.py",
-    "scripts/export_handoff_pack.py",
-    "tests/test_drift_and_export.py",
-    "workflows/drift-and-export.md"
+    "examples/correlation_runbook_demo.py",
+    "references/correlation-rules.md",
+    "scripts/correlate_incidents.py",
+    "scripts/runbook_generator.py",
+    "tests/test_correlation_and_runbooks.py",
+    "workflows/correlation-and-runbooks.md"
   ]
 }

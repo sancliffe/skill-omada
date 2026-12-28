@@ -1,41 +1,44 @@
 ---
-name: omada-controller
-description: Diagnose and inspect TP-Link Omada networks (OC200, OC300, Software Controller) with tplink-omada-client. Use when Wi-Fi clients drop or roam badly, an AP or switch is offline or isolated, internet or WAN is intermittent, DHCP or DNS fails, PoE is near capacity, packets need capturing, or when listing Omada devices, clients, ports, VLANs, VPN or firmware, planning a new site, or writing Omada scripts.
+name: omada-diagnostics
+description: >
+  Read-only diagnostic evidence collector, site discovery/onboarding planner,
+  drift auditor, correlation engine, and runbook synthesizer for TP-Link Omada
+  SDN controllers (OC200, OC300, Software Controller), gateways, switches, EAPs,
+  clients, DHCP, DNS, PoE, and WAN links. Optimized for Google Antigravity
+  and Google Gemini skill workflows.
 metadata:
-  version: "2.4.0"
+  author: steanlabs
+  version: 2.4.0-correlate-runbooks
+  workflows:
+    - workflows/triage-workflow.md
+    - workflows/evidence-collection.md
+    - workflows/antigravity-gemini-handoff.md
+    - workflows/site-onboarding.md
+    - workflows/drift-and-export.md
+    - workflows/correlation-and-runbooks.md
+  safety:
+    default_mode: read-only
+    requires_confirmation_for_mutations: true
 ---
 
-# Omada Controller
+# Omada Diagnostics & Troubleshooting Skill
 
-## Rules
-- Read-only by default. Confirm with the user before any change, active test, capture or Terminal session.
-- Report anything not measured as "not checked", never as zero or healthy.
-- `--fixture` output is sample data. Never present it as the user's network.
-- Keep credentials in environment variables (`OMADA_URL`, `OMADA_USERNAME`, `OMADA_PASSWORD`, `OMADA_SITE`). Never print or commit them.
+## When to Use
+- Gathering multi-layer evidence before changing Omada WAN, VLAN, ACL, PoE, or wireless settings.
+- Correlating multi-signal anomalies (e.g., PoE drops + AP flaps + DHCP exhaustion) into compound root-cause hypotheses.
+- Generating dry-run, reversible runbooks and pre-change checklists for Antigravity or Gemini agents.
+- Exporting redacted JSON/Markdown bundles and diffing before/after snapshots.
 
-## Start here
-1. Check the environment: `python3 scripts/check_env.py` (Python 3.13+, `tplink-omada-client` 1.5.15; not `omada-client`).
-2. Collect evidence: `python3 scripts/collect_diagnostics.py --symptom <symptom> --out before.json`
-3. Follow `references/agent-workflow.md`.
+## Workflow Contract
+1. **Read-Only First:** Collect telemetry, site inventories, drift checks, and correlation reports before proposing mutations.
+2. **Explicit Mutation Gate:** Never create sites, adopt devices, or push VLAN/SSID/firewall changes without explicit confirmation.
+3. **Decision-Ready Output:** Always return Summary, Verified Evidence, Compound Hypotheses, Next Diagnostic Commands, and Reversible Runbook Steps.
+4. **Secret Hygiene:** Redact tokens, PSKs, cookies, and auth headers prior to sharing or exporting.
 
-## Scripts by symptom
-| Symptom | Script |
-| --- | --- |
-| Clients drop while roaming | `examples/roaming_drop_triage.py` |
-| AP or switch offline | `examples/offline_device_triage.py`, `examples/mesh_isolation_audit.py` |
-| Intermittent internet | `examples/wan_loss_triage.py`, then `examples/network_check_triage.py` |
-| DHCP, DNS, portal, VoIP | `examples/dhcp_pool_audit.py`, `examples/pcap_helper.py` |
-| Event correlation | `examples/incident_timeline.py` |
-| Blocked traffic | `examples/security_state_audit.py` (from a file you fill in) |
-
-Other read-only audits are in `examples/`; run any with `--help`.
-
-## References
-- `references/agent-workflow.md`: collect, decide, verify, hand off
-- `references/diagnostics.md`, `references/troubleshooting-matrix.md`: decision trees and tool limits
-- `references/cli-commands.md`, `references/python-api.md`, `references/vlan-and-certs.md`: CLI, API, VLAN and certificates
-- `references/*-contract.md`: JSON shapes
-
-## Gotchas
-- The library cannot run Network Check or Packet Capture, or read events, SSIDs, ACL rules, rogue APs or PoE budgets.
-- Do not construct `OmadaSiteClient` with a URL; use `OmadaClient.get_site_client()`.
+## Bundled Assets
+- `workflows/correlation-and-runbooks.md` - Cross-layer correlation and reversible runbook workflow.
+- `scripts/correlate_incidents.py` - Multi-signal incident correlator and confidence booster.
+- `scripts/runbook_generator.py` - Generates dry-run, rollback-ready Markdown/JSON runbooks from findings.
+- `references/correlation-rules.md` - Compound anomaly rules and decision thresholds.
+- `examples/correlation_runbook_demo.py` - End-to-end demo producing a correlated runbook.
+- `tests/test_correlation_and_runbooks.py` - Unit tests for compound correlation and runbook generation.
