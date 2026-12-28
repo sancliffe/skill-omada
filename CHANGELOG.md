@@ -1,3 +1,8 @@
+## Unreleased (Client Traffic Audit & safe_dict Helper)
+
+- Added `examples/client_traffic_audit.py` for read-only client RX/TX bandwidth sorting and top-talker summaries.
+- Added `safe_dict` helper to `examples/_common.py` and verified AST syntax and mutable-default hygiene across all Python scripts.
+
 ## Unreleased (Switch Trunk Audit & safe_list Helper)
 
 - Added `examples/switch_trunk_audit.py` for read-only LAG/trunk member counts, LACP status, and degraded-link reporting.

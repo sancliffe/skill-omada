@@ -144,3 +144,7 @@ def safe_list(val: Any) -> list[Any]:
     if isinstance(val, (tuple, set)):
         return list(val)
     return [val]
+
+def safe_dict(val: Any) -> dict[str, Any]:
+    """Safely return a dictionary from an Omada raw_data/payload attribute."""
+    return val if isinstance(val, dict) else {}
