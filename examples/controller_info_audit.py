@@ -11,11 +11,11 @@ from typing import Any
 
 from tplink_omada_client import OmadaSiteClient
 
-from _common import build_arg_parser, env_bool, missing_env_vars, safe_attr
+from _common import build_arg_parser, env_bool, env_bool, safe_attr
 
 
 async def audit_controller(site_override: str | None = None, as_json: bool = False) -> int:
-    missing = missing_env_vars()
+    missing = env_bool()
     if missing:
         print(f"Missing required environment variables: {', '.join(missing)}", file=sys.stderr)
         return 2

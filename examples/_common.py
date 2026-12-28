@@ -99,3 +99,12 @@ def safe_int(val: Any, default: int = 0) -> int:
         return int(val)
     except (TypeError, ValueError):
         return default
+
+def safe_float(val: Any, default: float = 0.0) -> float:
+    """Safely coerce a value to float without raising on None or non-numeric strings."""
+    if val is None or isinstance(val, bool):
+        return default
+    try:
+        return float(val)
+    except (TypeError, ValueError):
+        return default

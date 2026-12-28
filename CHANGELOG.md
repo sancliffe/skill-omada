@@ -1,3 +1,8 @@
+## Unreleased (SSID Band Audit & Helper Improvements)
+
+- Added `examples/ssid_band_audit.py` for read-only SSID encryption, guest network isolation, and open-authentication risk checks.
+- Added `safe_float` helper to `examples/_common.py` and cleaned any lingering `missing_env_vars` reference in `examples/controller_info_audit.py`.
+
 ## Unreleased (Firmware Audit Summary & safe_int Helper)
 
 - Added `examples/firmware_audit_summary.py` for read-only firmware version and upgrade-availability summaries.
