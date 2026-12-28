@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased (Client Diagnostics Additions)
+## Unreleased (VLAN Audit, Firmware Check & .gitignore Cleanup)
 
-- Added `examples/client_diagnostics.py` (`--json`, `--site`, `--wireless-only`) for read-only active and known client inspection.
-- Updated `SKILL.md`, `README.md`, and `references/python-api.md` to reference the new client diagnostics script.
+- Added `examples/vlan_audit.py` (`--json`, `--site`) for read-only VLAN and LAN network inspection.
+- Added `examples/firmware_check.py` (`--json`, `--site`, `--channel`) for read-only firmware update status checks.
+- Cleaned `.gitignore` to remove Markdown fence wrappers and ignore Omada export spreadsheets, support bundles, and archives.
+- Updated `SKILL.md` and `README.md` to document the new audit examples.
