@@ -14,6 +14,7 @@ Skill bundle, CLI notes, and async Python examples for managing TP-Link Omada SD
 - `references/vlan-and-certs.md` — VLAN preview scope gates, PFX password prompts, and routed LAN/DHCP warnings
 - `references/python-api.md` — Async `OmadaSiteClient` patterns, submodules, and typed VLAN notes
 - `scripts/check_env.py` — Environment, package hygiene, and XDG/env check
+- `scripts/validate_skill.py` — Offline skill bundle, frontmatter, `.gitignore`, and AST syntax validator
 - `examples/_common.py` — Shared env/client/argparse helpers for read-only example scripts
 - `examples/list_devices.py` — Read-only async device inventory script (`--json`, `--site`)
 - `examples/topology_summary.py` — Read-only site topology, device, and client count script (`--json`, `--site`)
@@ -26,7 +27,8 @@ Skill bundle, CLI notes, and async Python examples for managing TP-Link Omada SD
 - `examples/switch_port_audit.py` — Read-only switch port link-state, PoE, and profile audit (`--json`, `--site`, `--down-only`)
 - `examples/rogue_ap_audit.py` — Read-only rogue AP and managed EAP inventory check (`--json`, `--site`)
 - `examples/dhcp_audit.py` — Read-only DHCP reservation and LAN subnet audit (`--json`, `--site`)
-- `tests/test_examples.py` — AST compilation and `--help` contract checks for example scripts
+- `examples/ap_radio_audit.py` — Read-only AP and radio channel inventory audit (`--json`, `--site`)
+- `tests/test_examples.py` — AST compilation, `--help`, and validator smoke tests
 - `CHANGELOG.md` — Summary of skill and repository updates
 - `.gitignore` — Ignores credentials, keystores, Python caches, and Omada export files
 
@@ -38,7 +40,8 @@ Skill bundle, CLI notes, and async Python examples for managing TP-Link Omada SD
 
 ```bash
 pip install tplink-omada-client
+python3 scripts/validate_skill.py
 python3 scripts/check_env.py
-python3 examples/dhcp_audit.py --site Default --json
+python3 examples/ap_radio_audit.py --site Default --json
 pytest tests/test_examples.py
 ```

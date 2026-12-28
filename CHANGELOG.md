@@ -1,9 +1,9 @@
 # Changelog
 
-## Unreleased (DHCP Audit, Shared Helpers, Tests & Bug Check)
+## Unreleased (AP Radio Audit, Validator & Import Bugfix)
 
-- Added `examples/_common.py` to centralize environment parsing, `OmadaSiteClient` construction, and `--json`/`--site` CLI flags.
-- Added `examples/dhcp_audit.py` (`--json`, `--site`) for read-only DHCP reservation and LAN subnet reporting.
-- Added `tests/test_examples.py` for AST compile validation and `--help` contract checks.
-- Audited all existing example scripts for syntax errors and cleaned `.gitignore` (removing Markdown fence wrappers).
+- Fixed `examples/dhcp_audit.py` to add a `sys.path` fallback for `_common` when run directly outside `examples/`.
+- Added `examples/ap_radio_audit.py` (`--json`, `--site`) for read-only AP and radio channel auditing.
+- Added `scripts/validate_skill.py` for offline frontmatter, `.gitignore`, required-file, and AST syntax validation.
+- Expanded `tests/test_examples.py` to execute `scripts/validate_skill.py`.
 - Updated `SKILL.md` and `README.md`.

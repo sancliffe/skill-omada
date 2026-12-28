@@ -1,4 +1,4 @@
-"""Lightweight smoke checks for skill-omada example scripts."""
+"""Lightweight smoke and bundle validation checks for skill-omada."""
 
 from __future__ import annotations
 
@@ -31,3 +31,15 @@ def test_help_flags() -> None:
         assert res.returncode == 0, f"{path.name} --help failed: {res.stderr}"
         assert "--json" in res.stdout
         assert "--site" in res.stdout
+
+
+def test_validate_skill_script() -> None:
+    validator = ROOT / "scripts" / "validate_skill.py"
+    assert validator.is_file()
+    res = subprocess.run(
+        [sys.executable, str(validator)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res.returncode == 0, f"validate_skill.py failed: {res.stderr}"

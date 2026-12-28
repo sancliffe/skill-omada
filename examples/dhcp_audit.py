@@ -5,8 +5,13 @@ from __future__ import annotations
 
 import asyncio
 import json
+import pathlib
 import sys
 from typing import Any
+
+_EXAMPLES_DIR = pathlib.Path(__file__).resolve().parent
+if str(_EXAMPLES_DIR) not in sys.path:
+    sys.path.insert(0, str(_EXAMPLES_DIR))
 
 from _common import build_arg_parser, create_site_client, safe_attr
 
