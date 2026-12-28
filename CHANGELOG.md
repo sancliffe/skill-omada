@@ -1,5 +1,5 @@
 # Changelog
 
-## 2.6.0-antigravity-gemini (2026-12-27)
-- Rewrote `SKILL.md` with explicit Google Antigravity and Google Gemini routing, trigger terms, safety gates, compatibility metadata, and artifact contracts.
-- Added `MANIFEST_DIFF.json` and updated `README.md` against the 94-entry `skill-omada-main.zip` baseline.
+## 2.6.1-readme-refresh (2026-12-28)
+- Expanded `README.md` with compatibility/safety posture, full 94-entry repository layout, end-to-end CLI workflows for preflight, onboarding, drift, correlation, runbooks, and handoff manifests, and the standard agent response contract.
+- Updated `MANIFEST_DIFF.json` against the 94-entry `skill-omada-main.zip` baseline.
