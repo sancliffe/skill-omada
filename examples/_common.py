@@ -83,3 +83,10 @@ def safe_attr(obj: Any, *names: str, default: Any = None) -> Any:
             if val is not None:
                 return val
     return default
+
+def status_name(obj: Any, attr: str = "status_category", default: str = "UNKNOWN") -> str:
+    """Safely extract an enum/status name from an Omada SDK object."""
+    val = getattr(obj, attr, None)
+    if val is None:
+        return default
+    return getattr(val, "name", str(val))

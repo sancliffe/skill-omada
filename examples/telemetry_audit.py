@@ -9,7 +9,7 @@ from typing import Any
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
-from _common import build_arg_parser, run_audit  # noqa: E402
+from _common import build_arg_parser, run_audit, status_name  # noqa: E402
 
 
 def format_prometheus_metrics(telemetry: dict[str, Any], prefix: str = "omada") -> list[str]:
@@ -36,7 +36,7 @@ async def collect(site: Any, controller: Any) -> tuple[dict[str, Any], list[str]
     devices = await site.get_devices()
     device_total = len(devices)
     device_connected = sum(
-        1 for d in devices if getattr(getattr(d, "status_category", None), "name", "") == "CONNECTED"
+        1 for d in devices if status_name(d, "status_category", "") == "CONNECTED"
     )
 
     switch_port_total = 0

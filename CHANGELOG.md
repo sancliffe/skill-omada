@@ -1,3 +1,8 @@
+## Unreleased (Repository Optimization v2)
+
+- Added shared `status_name` helper to `examples/_common.py` and adopted it in `examples/telemetry_audit.py`.
+- Verified `.gitignore` cleanliness for offline bundle validation.
+
 ## Unreleased (Repository Optimization)
 
 - Cleaned `.gitignore` to remove Markdown fence wrappers so `scripts/validate_skill.py` passes.
