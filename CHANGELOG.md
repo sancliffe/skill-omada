@@ -1,3 +1,9 @@
+## Unreleased (v5.9.9+ CLI Guardrails & Common Helper Consolidation)
+
+- Refactored `examples/rogue_ap_audit.py` to use `examples/_common.py` and removed duplicate `_env_bool`.
+- Added `examples/cli_profile_audit.py` for offline auditing of Site/Device CLI Configuration profiles against Omada v5.9.9+ guardrails (doc 13121).
+- Updated `references/cli-commands.md` with CLI Configuration precedence, prohibited modules, and note on doc 13080 availability.
+
 # Changelog
 
 ## Unreleased (Connection Bugfix, AP Radio Audit, Validator)

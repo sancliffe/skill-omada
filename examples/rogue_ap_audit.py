@@ -3,86 +3,67 @@
 
 from __future__ import annotations
 
-import argparse
 import asyncio
 import json
-import os
 import sys
 from typing import Any
 
-from tplink_omada_client import OmadaSiteClient
+from _common import build_arg_parser, create_site_client, safe_attr
 
 
-def _env_bool(name: str, default: bool = True) -> bool:
-    raw = os.environ.get(name)
-    if raw is None or raw.strip() == "":
-        return default
-    return raw.strip().lower() in {"1", "true", "yes", "on"}
+def _rogue_row(entry: Any) -> dict[str, Any]:
+    return {
+        "ssid": str(safe_attr(entry, "ssid", "name", default="<hidden>")),
+        "bssid": str(safe_attr(entry, "bssid", "mac", default="<no-bssid>")),
+        "channel": safe_attr(entry, "channel", default=None),
+        "rssi": safe_attr(entry, "rssi", "signal", default=None),
+        "status": str(safe_attr(entry, "status", "type", "attack_status", default="unknown")),
+    }
 
 
 async def audit_rogue_aps(site_override: str | None = None, as_json: bool = False) -> int:
-    missing = [k for k in ("OMADA_URL", "OMADA_USERNAME", "OMADA_PASSWORD") if not os.environ.get(k)]
-    if missing:
-        print(f"Missing required environment variables: {', '.join(missing)}", file=sys.stderr)
+    ctx = create_site_client(site_override)
+    if ctx is None:
         return 2
+    site, client = ctx
 
-    url = os.environ["OMADA_URL"].strip()
-    username = os.environ["OMADA_USERNAME"]
-    password = os.environ["OMADA_PASSWORD"]
-    site = (site_override or os.environ.get("OMADA_SITE") or "Default").strip() or "Default"
-    verify_ssl = _env_bool("OMADA_VERIFY_SSL", default=True)
+    async with client:
+        rogues = (
+            await client.get_rogue_aps()
+            if hasattr(client, "get_rogue_aps")
+            else []
+        )
+        aps = (
+            await client.get_access_points()
+            if hasattr(client, "get_access_points")
+            else []
+        )
 
-    async with OmadaSiteClient(
-        url=url,
-        username=username,
-        password=password,
-        site=site,
-        verify_ssl=verify_ssl,
-    ) as client:
-        rogue_aps = await client.get_rogue_aps() if hasattr(client, "get_rogue_aps") else []
-        devices = await client.get_devices()
-
-    aps = [
-        d for d in devices
-        if str(getattr(d, "type", "")).lower() in {"ap", "eap"}
-        or str(getattr(d, "model", "")).upper().startswith("EAP")
-    ]
-    rows: list[dict[str, Any]] = [
-        {
-            "ssid": getattr(ap, "ssid", None) or "<hidden>",
-            "bssid": getattr(ap, "bssid", None) or getattr(ap, "mac", None) or "<no-bssid>",
-            "channel": getattr(ap, "channel", None),
-            "rssi": getattr(ap, "rssi", None),
-        }
-        for ap in rogue_aps
-    ]
-
+    rows = [_rogue_row(item) for item in (rogues or [])]
     payload = {
         "site": site,
-        "managed_ap_count": len(aps),
         "rogue_ap_count": len(rows),
+        "access_point_count": len(aps or []),
         "rogue_aps": rows,
     }
+
     if as_json:
-        print(json.dumps(payload, indent=2))
+        print(json.dumps(payload, indent=2, default=str))
     else:
-        print(f"SITE: {site} MANAGED_APS: {len(aps)} ROGUE_APS: {len(rows)}")
-        for r in rows:
-            print(f"{r['bssid']}\tssid={r['ssid']}\tch={r['channel']}\trssi={r['rssi']}")
+        print(f"Site: {site} | Rogue APs: {len(rows)} | Managed APs: {len(aps or [])}")
+        for row in rows:
+            print(
+                f"  - {row['ssid']} ({row['bssid']}) ch={row['channel']} "
+                f"rssi={row['rssi']} status={row['status']}"
+            )
     return 0
 
 
-def _parse_args(argv: list[str]) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Read-only Omada rogue AP audit.")
-    parser.add_argument("--json", action="store_true", help="Output report as JSON.")
-    parser.add_argument("--site", default=None, help="Override OMADA_SITE for this run.")
-    return parser.parse_args(argv)
-
-
 def main(argv: list[str] | None = None) -> int:
-    args = _parse_args(sys.argv[1:] if argv is None else argv)
+    parser = build_arg_parser("Read-only rogue AP and wireless radio inventory check.")
+    args = parser.parse_args(argv)
     return asyncio.run(audit_rogue_aps(site_override=args.site, as_json=args.json))
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())

@@ -61,3 +61,10 @@ omada set-certificate keystore.jks --format JKS
 - Escape literal `%` in INI config files as `%%`; literal passwords entered at a prompt do not need escaping.
 - Keep local XDG/INI configs and credentials untracked.
 - Confirm mutations before running; software controllers or restricted devices may reject automated firmware updates.
+
+## Omada Controller CLI Configuration Profiles (v5.9.9+ / Doc 13121)
+
+- Supports **Site CLI** (all compatible switches on the site) and **Device CLI** (selected switches with `%var%` template variables).
+- Application precedence on adoption or firmware upgrade: **GUI -> Site CLI -> Device CLI** (last applied wins on conflict).
+- Avoid configuring VLANs, VLAN interfaces, IP addresses, ACLs, or prohibited/non-effective modules (Protocol VLAN, L2PT, ERPS, MAC/IP/IPv6 ACL, IMPB, DHCPv4/v6 Filter, DoS Defend) via CLI profiles.
+- Use `python3 examples/cli_profile_audit.py <profile.txt> --type site|device --json` to lint profiles offline before applying.
