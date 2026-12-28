@@ -90,3 +90,12 @@ def status_name(obj: Any, attr: str = "status_category", default: str = "UNKNOWN
     if val is None:
         return default
     return getattr(val, "name", str(val))
+
+def safe_int(val: Any, default: int = 0) -> int:
+    """Safely coerce a value to int without raising on None or non-numeric strings."""
+    if val is None or isinstance(val, bool):
+        return default
+    try:
+        return int(val)
+    except (TypeError, ValueError):
+        return default

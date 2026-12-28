@@ -1,3 +1,8 @@
+## Unreleased (Firmware Audit Summary & safe_int Helper)
+
+- Added `examples/firmware_audit_summary.py` for read-only firmware version and upgrade-availability summaries.
+- Added `safe_int` helper to `examples/_common.py` and verified zero bare-except or missing-helper issues across examples.
+
 ## Unreleased (Repository Optimization v2)
 
 - Added shared `status_name` helper to `examples/_common.py` and adopted it in `examples/telemetry_audit.py`.
