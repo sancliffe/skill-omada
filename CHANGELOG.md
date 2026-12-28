@@ -1,3 +1,8 @@
+## Unreleased (Roaming Audit & Backup Readiness)
+
+- Added `examples/client_roaming_audit.py` for read-only wireless client RSSI classification, band inspection, and roaming hygiene checks.
+- Added `examples/backup_readiness_audit.py` for read-only controller backup metadata and retention cadence checks.
+
 ## Unreleased (Telemetry Gathering)
 
 - Added `examples/telemetry_audit.py` for read-only Omada telemetry collection (devices, switch links, PoE power draw, wireless/wired clients, WAN uplinks) with a `format_prometheus_metrics` helper.
