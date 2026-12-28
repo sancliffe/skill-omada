@@ -1,3 +1,9 @@
+## Unreleased (Gitignore Fix, Controller Audit & Doc 13080 Note)
+
+- Fixed `.gitignore` Markdown heading/fence lines so `scripts/validate_skill.py` passes cleanly.
+- Added `examples/controller_info_audit.py` for read-only controller version, `OMADA_VERIFY_SSL`, and device/client summary reporting.
+- Updated `references/cli-commands.md` with doc 13080 fetch-status note and `controller_info_audit.py` usage.
+
 ## Unreleased (v5.9.9+ CLI Guardrails & Common Helper Consolidation)
 
 - Refactored `examples/rogue_ap_audit.py` to use `examples/_common.py` and removed duplicate `_env_bool`.

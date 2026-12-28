@@ -68,3 +68,6 @@ omada set-certificate keystore.jks --format JKS
 - Application precedence on adoption or firmware upgrade: **GUI -> Site CLI -> Device CLI** (last applied wins on conflict).
 - Avoid configuring VLANs, VLAN interfaces, IP addresses, ACLs, or prohibited/non-effective modules (Protocol VLAN, L2PT, ERPS, MAC/IP/IPv6 ACL, IMPB, DHCPv4/v6 Filter, DoS Defend) via CLI profiles.
 - Use `python3 examples/cli_profile_audit.py <profile.txt> --type site|device --json` to lint profiles offline before applying.
+
+- Note on Omada Doc 13080: Automated browsing returned a fetch error (`URL_FETCH_STATUS_MISC_ERROR`) for `https://support.omadanetworks.com/ca/document/13080/`; verify that reference manually if needed.
+- Use `python3 examples/controller_info_audit.py --json` for a quick controller/SSL/inventory check.
