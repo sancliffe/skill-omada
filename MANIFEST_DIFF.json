@@ -1,14 +1,16 @@
 {
   "source_archive": "skill-omada-main.zip",
-  "base_entry_count": 65,
-  "updated_at": "2026-12-28T04:26:33.592408+00:00",
+  "base_entry_count": 67,
+  "updated_at": "2026-12-28T04:30:39.796595+00:00",
   "added_or_updated_files": [
     "CHANGELOG.md",
     "MANIFEST_DIFF.json",
     "README.md",
     "SKILL.md",
-    "scripts/bundle_diff.py",
-    "tests/test_diagnostics.py",
-    "workflows/antigravity-gemini-handoff.md"
+    "examples/site_onboarding_report.py",
+    "references/site-onboarding-contract.md",
+    "scripts/site_onboarding.py",
+    "tests/test_site_onboarding.py",
+    "workflows/site-onboarding.md"
   ]
 }

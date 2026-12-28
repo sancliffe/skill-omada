@@ -1,8 +1,9 @@
-# skill-omada-main (Diagnostics Delta & Handoff Update)
+# skill-omada-main (Site Discovery & Onboarding Update)
 
-Packages diagnostic bundle diffing, agent handoff workflows, and unit tests under `skill-omada-main/`.
+Adds read-only site profiling, readiness gap checks, and dry-run onboarding plans under `skill-omada-main/`.
 
 ## Quick Check
 ```bash
+python3 skill-omada-main/scripts/site_onboarding.py --fixture --mode onboard
 python3 -m unittest discover -s skill-omada-main/tests -v
 ```
