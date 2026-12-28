@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased (WAN/VPN Audit, Site Health Snapshot & .gitignore Cleanup)
+## Unreleased (Switch Port Audit, Rogue AP Audit & .gitignore Cleanup)
 
-- Added `examples/wan_vpn_audit.py` (`--json`, `--site`) for read-only WAN, VPN, and DHCP reservation counts.
-- Added `examples/site_health_report.py` (`--json`, `--site`) for aggregate device, offline-device, client, and VLAN health reporting.
+- Added `examples/switch_port_audit.py` (`--json`, `--site`, `--down-only`) for read-only switch port link-state and PoE auditing.
+- Added `examples/rogue_ap_audit.py` (`--json`, `--site`) for read-only rogue AP and managed EAP inventory checks.
 - Cleaned `.gitignore` to remove Markdown fence wrappers and ignore Omada export spreadsheets, support bundles, and archives.
-- Updated `SKILL.md` and `README.md` to reference the new examples.
+- Updated `SKILL.md` and `README.md` to reference the new audit examples.
