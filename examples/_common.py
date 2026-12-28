@@ -70,3 +70,16 @@ def run_audit(args: argparse.Namespace, collect: Collector) -> int:
         print(f"SITE: {site}")
         print("\n".join(lines))
     return 0
+
+def safe_attr(obj: Any, *names: str, default: Any = None) -> Any:
+    """Safely read an attribute or dict key from Omada SDK models or raw payloads."""
+    for name in names:
+        if isinstance(obj, dict) and name in obj:
+            val = obj[name]
+            if val is not None:
+                return val
+        elif hasattr(obj, name):
+            val = getattr(obj, name)
+            if val is not None:
+                return val
+    return default

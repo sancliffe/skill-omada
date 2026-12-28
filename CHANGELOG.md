@@ -1,3 +1,8 @@
+## Unreleased (Repository Optimization)
+
+- Cleaned `.gitignore` to remove Markdown fence wrappers so `scripts/validate_skill.py` passes.
+- Added shared `safe_attr` helper to `examples/_common.py` and deduplicated `_safe_attr` in `examples/rogue_ap_audit.py`.
+
 ## Unreleased (Roaming Audit & Backup Readiness)
 
 - Added `examples/client_roaming_audit.py` for read-only wireless client RSSI classification, band inspection, and roaming hygiene checks.

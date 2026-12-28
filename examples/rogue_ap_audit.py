@@ -9,27 +9,18 @@ from typing import Any
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
-from _common import build_arg_parser, run_audit  # noqa: E402
+from _common import build_arg_parser, run_audit, safe_attr  # noqa: E402
 
 
-def _safe_attr(obj: Any, *names: str, default: Any = None) -> Any:
-    for name in names:
-        if isinstance(obj, dict) and name in obj:
-            return obj[name]
-        if hasattr(obj, name):
-            val = getattr(obj, name)
-            if val is not None:
-                return val
-    return default
 
 
 def _rogue_row(entry: Any) -> dict[str, Any]:
     return {
-        "ssid": str(_safe_attr(entry, "ssid", "name", default="<hidden>")),
-        "bssid": str(_safe_attr(entry, "bssid", "mac", default="<no-bssid>")),
-        "channel": _safe_attr(entry, "channel", default=None),
-        "rssi": _safe_attr(entry, "rssi", "signal", default=None),
-        "status": str(_safe_attr(entry, "status", "type", "attack_status", default="unknown")),
+        "ssid": str(safe_attr(entry, "ssid", "name", default="<hidden>")),
+        "bssid": str(safe_attr(entry, "bssid", "mac", default="<no-bssid>")),
+        "channel": safe_attr(entry, "channel", default=None),
+        "rssi": safe_attr(entry, "rssi", "signal", default=None),
+        "status": str(safe_attr(entry, "status", "type", "attack_status", default="unknown")),
     }
 
 
