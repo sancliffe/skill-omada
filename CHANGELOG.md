@@ -1,7 +1,7 @@
 # Changelog
 
-## 2.2.0-site-onboard (2026-12-27)
-- Added `scripts/site_onboarding.py` for read-only site discovery (`--mode discover`) and dry-run onboarding plans (`--mode onboard`) with secret redaction.
-- Added `workflows/site-onboarding.md` and `references/site-onboarding-contract.md`.
-- Added `examples/site_onboarding_report.py` and `tests/test_site_onboarding.py`.
-- Updated `SKILL.md` with site discovery/onboarding routing and explicit mutation gates.
+## 2.3.0-guardrails-export (2026-12-27)
+- Added `scripts/drift_guard.py` for threshold-based baseline drift detection and CI/agent exit gating.
+- Added `scripts/export_handoff_pack.py` to export redacted Markdown + JSON handoff packs for Antigravity and Gemini.
+- Added `workflows/drift-and-export.md`, `references/drift-policy-contract.md`, `examples/handoff_pack_demo.py`, and `tests/test_drift_and_export.py`.
+- Updated `SKILL.md` with drift and handoff pack metadata.
