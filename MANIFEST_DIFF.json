@@ -1,17 +1,17 @@
 {
   "source_archive": "skill-omada-main.zip",
-  "base_entry_count": 82,
-  "updated_at": "2026-12-28T04:43:07.425481+00:00",
+  "base_entry_count": 88,
+  "updated_at": "2026-12-28T04:47:10.393839+00:00",
   "added_or_updated_files": [
     "CHANGELOG.md",
     "MANIFEST_DIFF.json",
     "README.md",
     "SKILL.md",
-    "examples/correlation_runbook_demo.py",
-    "references/correlation-rules.md",
-    "scripts/correlate_incidents.py",
-    "scripts/runbook_generator.py",
-    "tests/test_correlation_and_runbooks.py",
-    "workflows/correlation-and-runbooks.md"
+    "examples/preflight_bundle_demo.py",
+    "references/preflight-contract.md",
+    "scripts/bundle_manifest.py",
+    "scripts/preflight_check.py",
+    "tests/test_preflight_and_manifest.py",
+    "workflows/preflight-and-bundle-check.md"
   ]
 }

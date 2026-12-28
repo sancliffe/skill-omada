@@ -1,9 +1,9 @@
-# skill-omada-main (Correlation Engine & Dry-Run Runbooks)
+# skill-omada-main (Preflight Gate & Bundle Manifest Update)
 
-Adds cross-layer incident correlation and rollback-ready dry-run runbook generation under `skill-omada-main/`.
+Adds read-only preflight checks and SHA-256 bundle manifest verification under `skill-omada-main/`.
 
 ## Quick Check
 ```bash
-python3 skill-omada-main/examples/correlation_runbook_demo.py
+python3 skill-omada-main/examples/preflight_bundle_demo.py
 python3 -m unittest discover -s skill-omada-main/tests -v
 ```
