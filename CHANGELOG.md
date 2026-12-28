@@ -1,3 +1,8 @@
+## Unreleased (PoE Budget Audit & clamp_pct Helper)
+
+- Added `examples/poe_budget_audit.py` for read-only switch PoE budget tracking and high-load (>=80%) risk reporting.
+- Added `clamp_pct` helper to `examples/_common.py` and verified Python AST syntax across all bundle scripts.
+
 ## Unreleased (DHCP Pool Audit & safe_str Helper)
 
 - Added `examples/dhcp_pool_audit.py` for read-only DHCP reservation checks, disabled-entry counts, and duplicate IP/MAC detection.

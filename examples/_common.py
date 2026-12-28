@@ -115,3 +115,7 @@ def safe_str(val: Any, default: str = "") -> str:
         return default
     text = str(val).strip()
     return text if text else default
+
+def clamp_pct(value: float, low: float = 0.0, high: float = 100.0) -> float:
+    """Clamp a percentage value to [low, high] rounded to one decimal place."""
+    return round(max(low, min(high, value)), 1)
