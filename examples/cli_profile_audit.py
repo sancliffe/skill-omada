@@ -79,6 +79,7 @@ def audit_cli_profile_text(text: str, profile_type: str = "site") -> dict[str, A
         "line_count": len(lines),
         "variables": variables,
         "finding_count": len(findings),
+        "ok": not any(f["severity"] == "error" for f in findings),
         "findings": findings,
     }
 

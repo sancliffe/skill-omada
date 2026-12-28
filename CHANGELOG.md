@@ -1,3 +1,8 @@
+## Unreleased (SSID Hygiene Audit & CLI Profile Summary Field)
+
+- Added `examples/ssid_security_audit.py` for offline SSID encryption, VLAN isolation, and guest client-isolation checks.
+- Improved `examples/cli_profile_audit.py` JSON output with a top-level `ok` boolean field.
+
 ## Unreleased (Bug Fix, Clean .gitignore & VLAN/Cert Pre-Flight Checker)
 
 - Fixed `examples/controller_info_audit.py` import bug (`create_site_client` did not exist in `examples/_common.py`; now uses `OmadaSiteClient` + `missing_env_vars`).
