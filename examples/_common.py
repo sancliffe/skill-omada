@@ -108,3 +108,10 @@ def safe_float(val: Any, default: float = 0.0) -> float:
         return float(val)
     except (TypeError, ValueError):
         return default
+
+def safe_str(val: Any, default: str = "") -> str:
+    """Safely convert a value to a stripped string, returning default when None."""
+    if val is None:
+        return default
+    text = str(val).strip()
+    return text if text else default
