@@ -119,3 +119,18 @@ def safe_str(val: Any, default: str = "") -> str:
 def clamp_pct(value: float, low: float = 0.0, high: float = 100.0) -> float:
     """Clamp a percentage value to [low, high] rounded to one decimal place."""
     return round(max(low, min(high, value)), 1)
+
+def safe_bool(val: Any, default: bool = False) -> bool:
+    """Safely coerce Omada flags/strings into a boolean."""
+    if val is None:
+        return default
+    if isinstance(val, bool):
+        return val
+    if isinstance(val, (int, float)):
+        return val != 0
+    text = str(val).strip().lower()
+    if text in {"1", "true", "yes", "on", "enabled", "up"}:
+        return True
+    if text in {"0", "false", "no", "off", "disabled", "down"}:
+        return False
+    return default

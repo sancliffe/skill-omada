@@ -1,3 +1,8 @@
+## Unreleased (WAN Failover Audit & safe_bool Helper)
+
+- Added `examples/wan_failover_audit.py` for read-only WAN uplink health, latency, packet-loss, and multi-WAN failover readiness checks.
+- Added `safe_bool` helper to `examples/_common.py` and verified Python AST syntax across all bundle scripts.
+
 ## Unreleased (PoE Budget Audit & clamp_pct Helper)
 
 - Added `examples/poe_budget_audit.py` for read-only switch PoE budget tracking and high-load (>=80%) risk reporting.
