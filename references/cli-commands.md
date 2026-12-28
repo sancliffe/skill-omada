@@ -1,6 +1,6 @@
 # `omada` CLI Reference
 
-Command-line workflows for TP-Link Omada SDN Controllers via `tplink-omada-client` (`1.5.x`, including `release/v1.5.15` Omada 6.3 and XDG config support).
+Command-line workflows for TP-Link Omada SDN Controllers via `tplink-omada-client` (`1.5.15`, Python 3.13+, Omada 6.2/6.3 and XDG config support).
 
 ## Setup & Targeting
 
@@ -14,14 +14,17 @@ omada -t NAME target \
   --set-default
 ```
 
-- Use `-t NAME` to switch between controller profiles or multi-site targets.
+- Use `-t NAME` to switch between controller profiles or multi-site targets (`omada targets` lists configured profiles).
 - Keep `tplink-omada-client` separate from the unrelated `omada-client` package on PyPI.
 - Config files use `0600` permissions (new directories `0700`); preserved CLI passwords avoid re-escaping issues on later runs.
 
-## Inspection & Firmware
+## Read-Only Inspection & Firmware
 
 ```bash
 omada devices
+omada clients
+omada known-clients
+omada topology
 omada firmware --channel 0 --release-notes
 ```
 

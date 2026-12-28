@@ -12,7 +12,7 @@ Skill bundle, CLI notes, and async Python examples for managing TP-Link Omada SD
 - `SKILL.md` — Skill entrypoint, YAML frontmatter, triggers, workflow, and safety guardrails
 - `references/cli-commands.md` — `omada` CLI targeting, firmware channels, VLAN preview/apply, and certificate notes
 - `references/vlan-and-certs.md` — VLAN preview scope gates, PFX password prompts, and routed LAN/DHCP warnings
-- `references/python-api.md` — Async `OmadaSiteClient` patterns and typed VLAN notes
+- `references/python-api.md` — Async `OmadaSiteClient` patterns, submodules, and typed VLAN notes
 - `scripts/check_env.py` — Environment, package hygiene, and XDG/env check
 - `examples/list_devices.py` — Read-only async device inventory script (`--json` and `--site` supported)
 - `CHANGELOG.md` — Summary of skill and repository updates
@@ -20,7 +20,7 @@ Skill bundle, CLI notes, and async Python examples for managing TP-Link Omada SD
 
 ## Prerequisites
 
-- Python 3.13+ (for `tplink-omada-client` v1.5+; latest checked release: `1.5.15`)
+- Python 3.13+ (for `tplink-omada-client` v1.5+; verified against upstream `1.5.15`)
 - Network access to the target Omada SDN Controller
 - Credentials stored in environment variables or an untracked local/XDG config file (`0600` permissions)
 

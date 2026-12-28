@@ -1,6 +1,6 @@
 ---
 name: omada-controller
-description: Manage and automate TP-Link Omada SDN Controllers (OC200, OC300, Software Controller) using tplink-omada-client (async Python API) and the omada CLI. Use when querying Omada devices, clients, switch ports, or VLANs, targeting controllers, managing multi-site setups, uploading HTTPS certificates (PEM, PFX, or JKS), checking firmware updates, or writing tplink-omada-client scripts.
+description: Manage and automate TP-Link Omada SDN Controllers (OC200, OC300, Software Controller) using tplink-omada-client (async Python API) and the omada CLI. Use when querying Omada devices, clients, topology, switch ports, PoE, DHCP, VPN, WAN, or VLANs, targeting controllers, managing multi-site setups, uploading HTTPS certificates (PEM, PFX, or JKS), checking firmware updates, or writing tplink-omada-client scripts.
 ---
 
 # Omada Controller
@@ -8,24 +8,24 @@ description: Manage and automate TP-Link Omada SDN Controllers (OC200, OC300, So
 Interact with TP-Link Omada SDN Controllers using `tplink-omada-client` (async Python API and `omada` CLI) in Google Antigravity and Gemini workflows.
 
 ## When to Use
-- Listing or inspecting Omada devices (APs, gateways, switches) and connected clients
-- Checking switch port status, AP LAN ports, or gateway WAN port controls
+- Listing or inspecting Omada devices (APs, gateways, switches), connected clients, known clients, or network topology
+- Checking switch port status, PoE, port profiles, AP LAN/radio settings, DHCP reservations, VPN, or WAN controls
 - Previewing or applying VLAN changes (`omada vlan create` / `--apply` or typed requests)
 - Targeting controllers, managing multi-site setups, or uploading HTTPS certificates (PEM, PFX, or JKS)
-- Checking firmware status or channels (`omada firmware --channel 0 --release-notes`) on supported controllers
+- Checking controller/device firmware status or channels (`omada firmware --channel 0 --release-notes`) on supported controllers
 
 ## When Not to Use
 - Configuring non-Omada platforms (UniFi, MikroTik, Cisco, consumer Deco/Archer)
 - OS-level DNS, routing, or host firewall debugging unrelated to the Omada controller
 
 ## Steps
-1. Verify Python 3.13+ (`tplink-omada-client` v1.5+, latest checked `1.5.15`) and run `scripts/check_env.py`; avoid the unrelated `omada-client` package on PyPI.
+1. Verify Python 3.13+ (`tplink-omada-client` v1.5+, verified against `1.5.15` source) and run `scripts/check_env.py`; avoid the unrelated `omada-client` package on PyPI.
 2. Prefer the `omada` CLI for read-only checks and controller targeting before writing scripts; see `references/cli-commands.md`.
 3. Store controller URLs, credentials, and site names in environment variables or an untracked XDG/local config file (`0600` permissions) outside version control.
 4. For VLAN preview/apply gates, PFX certificate prompts, and routed LAN/DHCP validation, see `references/vlan-and-certs.md`.
-5. For async automation and typed VLAN workflows (`OmadaSiteClient`, `VlanCreate`, `VlanUpdate`, preview helpers), see `references/python-api.md`.
+5. For async automation and typed VLAN/topology/client workflows (`OmadaSiteClient`, `VlanCreate`, `VlanUpdate`, preview helpers), see `references/python-api.md`.
 6. For a quick read-only device inventory script, see `examples/list_devices.py` (supports `--json` and `--site`).
-7. Confirm destructive or state-changing actions (VLAN application/deletion, certificate upload, firmware updates) with the user before execution.
+7. Confirm destructive or state-changing actions (VLAN application/deletion, certificate upload, firmware updates, client block/reconnect, device reboot) with the user before execution.
 
 ## Gotchas
 - Never commit `omada.cfg`, `.env`, private keys, keystores, or Omada export spreadsheets/support bundles.

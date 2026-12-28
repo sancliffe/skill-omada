@@ -1,6 +1,6 @@
 # `tplink-omada-client` Python API Reference
 
-Async Python patterns for TP-Link Omada SDN Controllers (`release/v1.5.15`, Python 3.13+).
+Async Python patterns for TP-Link Omada SDN Controllers (`1.5.15`, Python 3.13+, `aiohttp >= 3.12.2, <4`).
 
 ## Client Lifecycle
 
@@ -26,8 +26,8 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-## VLAN & Telemetry Notes
+## Modules & Typed Workflows
 
+- Core submodules in `tplink_omada_client`: `clients`, `definitions`, `devices`, `exceptions`, `networks`, `omadaapiconnection`, `omadaclient`, `omadasiteclient`, `topology`, `vlans`, `vpn`.
 - Inspect existing VLANs and preview changes before applying typed `VlanCreate` / `VlanUpdate` requests.
-- Verify exact submodule exports against the installed `tplink-omada-client` v1.5+ release (such as topology, AP radio controls, DHCP reservations, Open API v2 known clients, and guarded VLAN helpers).
 - Require explicit user confirmation prior to live mutations.
