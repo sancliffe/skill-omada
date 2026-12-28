@@ -1,3 +1,8 @@
+## Unreleased (Switch Trunk Audit & safe_list Helper)
+
+- Added `examples/switch_trunk_audit.py` for read-only LAG/trunk member counts, LACP status, and degraded-link reporting.
+- Added `safe_list` helper to `examples/_common.py` and verified AST syntax and mutable-default hygiene across all Python scripts.
+
 ## Unreleased (WAN Failover Audit & safe_bool Helper)
 
 - Added `examples/wan_failover_audit.py` for read-only WAN uplink health, latency, packet-loss, and multi-WAN failover readiness checks.

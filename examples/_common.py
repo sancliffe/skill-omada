@@ -134,3 +134,13 @@ def safe_bool(val: Any, default: bool = False) -> bool:
     if text in {"0", "false", "no", "off", "disabled", "down"}:
         return False
     return default
+
+def safe_list(val: Any) -> list[Any]:
+    """Normalize Omada collection responses (list, tuple, set, or None) into a list."""
+    if val is None:
+        return []
+    if isinstance(val, list):
+        return val
+    if isinstance(val, (tuple, set)):
+        return list(val)
+    return [val]
