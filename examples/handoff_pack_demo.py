@@ -10,7 +10,7 @@ from export_handoff_pack import build_handoff_pack  # noqa: E402
 
 if __name__ == "__main__":
     sample = {
-        "summary": "Branch WAN loss spike under investigation",
+        "summary": "SAMPLE DATA: branch WAN loss spike", "mode": "fixture",
         "api_token": "should-not-appear",
         "findings": ["WAN-001: 4.8% packet loss on WAN1"],
     }

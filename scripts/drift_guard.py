@@ -86,7 +86,15 @@ def evaluate_drift(
             "threshold": th["wifi_retry_pct_max"],
         })
 
-    status = "ok"
+    needed = {"wan.loss_pct": ("wan", "loss_pct"), "wan.rtt_ms": ("wan", "rtt_ms"),
+              "switching.poe_allocated_w": ("switching", "poe_allocated_w"),
+              "switching.poe_budget_w": ("switching", "poe_budget_w"),
+              "dhcp.pool_utilization_pct": ("dhcp", "pool_utilization_pct"),
+              "wireless.avg_retry_pct": ("wireless", "avg_retry_pct")}
+    not_checked = [name for name, (section, key) in needed.items()
+                   if (c_checks.get(section) or {}).get(key) is None]
+
+    status = "incomplete" if not_checked else "ok"
     if any(a["severity"] == "critical" for a in alerts):
         status = "critical"
     elif alerts:
@@ -97,6 +105,7 @@ def evaluate_drift(
         "evaluated_at": datetime.now(timezone.utc).isoformat(),
         "status": status,
         "alert_count": len(alerts),
+        "not_checked": not_checked,
         "alerts": alerts,
     }
 
@@ -107,7 +116,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--current", type=Path, required=True)
     parser.add_argument("--policy", type=Path)
     parser.add_argument("--out", type=Path)
-    parser.add_argument("--strict", action="store_true", help="Exit 1 on warning or critical")
+    parser.add_argument("--strict", action="store_true", help="Exit 1 on warning too. Exit 3 means some metrics were not checked.")
     args = parser.parse_args(argv)
 
     baseline = json.loads(args.baseline.read_text(encoding="utf-8"))
@@ -123,6 +132,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if result["status"] == "critical" or (args.strict and result["status"] == "warning"):
         return 1
+    if result["status"] == "incomplete":
+        return 3
     return 0
 
 

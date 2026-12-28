@@ -1,43 +1,41 @@
 ---
-name: omada-diagnostics
-description: >
-  Read-only diagnostic evidence collector, site discovery/onboarding planner,
-  compliance/drift auditor, and decision-support skill for TP-Link Omada SDN
-  controllers (OC200, OC300, Software Controller), gateways, switches, EAPs,
-  clients, DHCP, DNS, PoE, and WAN links. Optimized for Google Antigravity
-  and Google Gemini skill workflows.
+name: omada-controller
+description: Diagnose and inspect TP-Link Omada networks (OC200, OC300, Software Controller) with tplink-omada-client. Use when Wi-Fi clients drop or roam badly, an AP or switch is offline or isolated, internet or WAN is intermittent, DHCP or DNS fails, PoE is near capacity, packets need capturing, or when listing Omada devices, clients, ports, VLANs, VPN or firmware, planning a new site, or writing Omada scripts.
 metadata:
-  author: steanlabs
-  version: 2.3.0-guardrails-export
-  workflows:
-    - workflows/triage-workflow.md
-    - workflows/evidence-collection.md
-    - workflows/antigravity-gemini-handoff.md
-    - workflows/site-onboarding.md
-    - workflows/drift-and-export.md
-  safety:
-    default_mode: read-only
-    requires_confirmation_for_mutations: true
+  version: "2.4.0"
 ---
 
-# Omada Diagnostics & Troubleshooting Skill
+# Omada Controller
 
-## When to Use
-- Gathering multi-layer evidence before changing Omada WAN, VLAN, ACL, PoE, or wireless settings.
-- Discovering an existing site's inventory, topology, VLANs, PoE headroom, and security baseline.
-- Generating a safe, dry-run onboarding plan and preflight checklist for a new Omada site.
-- Detecting configuration/metric drift against a baseline and exporting redacted Markdown/JSON handoff packs for Antigravity or Gemini.
+## Rules
+- Read-only by default. Confirm with the user before any change, active test, capture or Terminal session.
+- Report anything not measured as "not checked", never as zero or healthy.
+- `--fixture` output is sample data. Never present it as the user's network.
+- Keep credentials in environment variables (`OMADA_URL`, `OMADA_USERNAME`, `OMADA_PASSWORD`, `OMADA_SITE`). Never print or commit them.
 
-## Workflow Contract
-1. **Read-Only First:** Collect telemetry, site inventories, drift checks, and dry-run onboarding plans before proposing mutations.
-2. **Explicit Mutation Gate:** Never create sites, adopt devices, or push VLAN/SSID/firewall changes without explicit confirmation.
-3. **Decision-Ready Output:** Always return Summary, Verified Evidence, Ranked Findings / Drift Alerts, Next Diagnostic Commands, and Reversible Remediation Steps.
-4. **Secret Hygiene:** Redact tokens, PSKs, cookies, and auth headers prior to sharing or exporting.
+## Start here
+1. Check the environment: `python3 scripts/check_env.py` (Python 3.13+, `tplink-omada-client` 1.5.15; not `omada-client`).
+2. Collect evidence: `python3 scripts/collect_diagnostics.py --symptom <symptom> --out before.json`
+3. Follow `references/agent-workflow.md`.
 
-## Bundled Assets
-- `workflows/drift-and-export.md` - Drift detection and agent handoff pack workflow.
-- `scripts/drift_guard.py` - Baseline drift detector with configurable thresholds and exit codes.
-- `scripts/export_handoff_pack.py` - Generates redacted Markdown + JSON executive/engineer handoff bundles.
-- `references/drift-policy-contract.md` - JSON schema for drift policies and alert outputs.
-- `examples/handoff_pack_demo.py` - End-to-end demo producing a sanitized handoff pack.
-- `tests/test_drift_and_export.py` - Unit tests for drift evaluation, threshold gating, and redaction.
+## Scripts by symptom
+| Symptom | Script |
+| --- | --- |
+| Clients drop while roaming | `examples/roaming_drop_triage.py` |
+| AP or switch offline | `examples/offline_device_triage.py`, `examples/mesh_isolation_audit.py` |
+| Intermittent internet | `examples/wan_loss_triage.py`, then `examples/network_check_triage.py` |
+| DHCP, DNS, portal, VoIP | `examples/dhcp_pool_audit.py`, `examples/pcap_helper.py` |
+| Event correlation | `examples/incident_timeline.py` |
+| Blocked traffic | `examples/security_state_audit.py` (from a file you fill in) |
+
+Other read-only audits are in `examples/`; run any with `--help`.
+
+## References
+- `references/agent-workflow.md`: collect, decide, verify, hand off
+- `references/diagnostics.md`, `references/troubleshooting-matrix.md`: decision trees and tool limits
+- `references/cli-commands.md`, `references/python-api.md`, `references/vlan-and-certs.md`: CLI, API, VLAN and certificates
+- `references/*-contract.md`: JSON shapes
+
+## Gotchas
+- The library cannot run Network Check or Packet Capture, or read events, SSIDs, ACL rules, rogue APs or PoE budgets.
+- Do not construct `OmadaSiteClient` with a URL; use `OmadaClient.get_site_client()`.

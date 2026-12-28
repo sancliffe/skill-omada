@@ -47,9 +47,9 @@ def analyze_security_export(payload: dict[str, Any]) -> dict[str, Any]:
     return {
         "mode": "offline-export",
         "summary": {
-            "flood_drops": attack_defense.get("flood_drops", 0),
-            "ids_blocked": ids_ips.get("blocked_count", 0),
-            "acl_deny_samples": len(acl_hits),
+            "flood_drops": attack_defense.get("flood_drops", "not checked"),
+            "ids_blocked": ids_ips.get("blocked_count", "not checked"),
+            "acl_deny_samples": len(acl_hits) if "acl_denies" in payload else "not checked",
         },
         "findings": findings,
         "manual_ui_checks": [

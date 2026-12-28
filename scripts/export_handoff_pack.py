@@ -10,28 +10,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-SENSITIVE_KEYS = {
-    "password",
-    "secret",
-    "token",
-    "cookie",
-    "psk",
-    "key",
-    "authorization",
-    "api_key",
-}
-
-
-def redact_obj(value: Any) -> Any:
-    if isinstance(value, dict):
-        return {
-            k: ("[REDACTED]" if any(s in k.lower() for s in SENSITIVE_KEYS) else redact_obj(v))
-            for k, v in value.items()
-        }
-    if isinstance(value, list):
-        return [redact_obj(item) for item in value]
-    return value
-
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _redact import redact_obj  # noqa: E402
 
 def build_handoff_pack(site: str, source_data: dict[str, Any]) -> tuple[dict[str, Any], str]:
     sanitized = redact_obj(source_data)
@@ -42,9 +22,11 @@ def build_handoff_pack(site: str, source_data: dict[str, Any]) -> tuple[dict[str
         "read_only": True,
         "summary": sanitized.get("summary", "Omada read-only diagnostic & readiness handoff"),
         "findings": sanitized.get("findings", []),
+        "not_checked": sanitized.get("not_checked", []),
+        "evidence_mode": sanitized.get("mode", "not stated"),
         "next_commands": [
-            f"python3 scripts/collect_diagnostics.py --site {site} --symptom general --out /tmp/omada_diag.json",
-            f"python3 scripts/site_onboarding.py --site {site} --mode discover --out /tmp/omada_site.json",
+            f"python3 scripts/collect_diagnostics.py --site '{site}' --out omada_now.json",
+            "python3 scripts/bundle_diff.py omada_before.json omada_now.json",
         ],
     }
     md_lines = [
@@ -56,9 +38,13 @@ def build_handoff_pack(site: str, source_data: dict[str, Any]) -> tuple[dict[str
     ]
     if pack["findings"]:
         for f in pack["findings"]:
+            if isinstance(f, dict):
+                f = f"[{f.get('severity')}] {f.get('id')}: {f.get('title')} ({f.get('evidence')}). {f.get('recommended_action')}"
             md_lines.append(f"- {f}")
     else:
         md_lines.append("- No findings attached; run collector for live evidence.")
+    md_lines.extend(["", f"## Not Checked (evidence mode: {pack['evidence_mode']})"])
+    md_lines.extend(f"- {item}" for item in pack["not_checked"] or ["Not stated by the source"])
     md_lines.extend(["", "## Suggested Next Commands"])
     for cmd in pack["next_commands"]:
         md_lines.append(f"- `{cmd}`")

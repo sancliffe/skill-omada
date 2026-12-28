@@ -14,7 +14,7 @@ def render_site_report(site: str = "Branch-01", mode: str = "onboard") -> str:
     gaps = assess_readiness(data)
     plan = build_onboarding_plan(site, data, mode)
     lines = [
-        f"# Omada Site {mode.title()} Report: {site}",
+        f"# Omada Site {mode.title()} Report: {site} (SAMPLE DATA)",
         f"- Read-Only / Dry-Run: `true`",
         f"- Management VLAN: `{data.get('management_vlan')}`",
         f"- PoE Budget: `{data.get('poe_allocated_w')}W / {data.get('poe_budget_w')}W`",

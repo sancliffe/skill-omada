@@ -36,6 +36,12 @@ def check(root: pathlib.Path = ROOT) -> list[str]:
                 if not any((root / d / name).is_file() for d in ("examples", "scripts")):
                     errors.append(f"{doc} refers to missing script {name}")
 
+    for path in [root / "SKILL.md", root / "README.md", *sorted((root / "references").glob("*.md"))]:
+        if path.is_file():
+            for name in set(re.findall(r"\b((?:scripts|examples|references)/[A-Za-z0-9_-]+\.(?:py|md))", path.read_text(encoding="utf-8"))):
+                if not (root / name).is_file():
+                    errors.append(f"{path.name} refers to missing file {name}")
+
     for path in sorted(root.rglob("*.py")):
         if ".venv" in path.parts:
             continue

@@ -162,3 +162,7 @@ def redact_text(text: str) -> str:
     for pat in _SECRET_PATTERNS:
         out = pat.sub(lambda m: f"{m.group(0).split('=')[0].split(':')[0]}=[REDACTED]", out)
     return out
+
+
+def emit_json(value: Any) -> None:
+    print(json.dumps(value, indent=2))

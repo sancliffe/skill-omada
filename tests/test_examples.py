@@ -13,7 +13,10 @@ import pytest
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EXAMPLES = sorted(p for p in (ROOT / "examples").glob("*.py") if p.name != "_common.py")
 OFFLINE = {"cli_profile_audit", "omada_config_diff", "ssid_security_audit", "vlan_cert_guardrails",
-           "pcap_helper", "network_check_triage", "incident_timeline", "wan_loss_triage", "offline_device_triage", "roaming_drop_triage", "security_state_audit", "triage_decision_tree"}
+           "pcap_helper", "network_check_triage", "incident_timeline", "security_state_audit", "triage_decision_tree"}
+# Sample-data demos with no options.
+DEMOS = {"diagnostic_bundle_triage", "handoff_pack_demo", "site_onboarding_report"}
+EXAMPLES = [p for p in EXAMPLES if p.stem not in DEMOS]
 LIVE = [p for p in EXAMPLES if p.stem not in OFFLINE]
 
 

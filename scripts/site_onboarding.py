@@ -10,28 +10,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-SENSITIVE_KEYS = {
-    "password",
-    "secret",
-    "token",
-    "cookie",
-    "psk",
-    "key",
-    "authorization",
-    "api_key",
-}
-
-
-def redact_obj(value: Any) -> Any:
-    if isinstance(value, dict):
-        return {
-            k: ("[REDACTED]" if any(s in k.lower() for s in SENSITIVE_KEYS) else redact_obj(v))
-            for k, v in value.items()
-        }
-    if isinstance(value, list):
-        return [redact_obj(item) for item in value]
-    return value
-
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _redact import redact_obj  # noqa: E402
 
 def fixture_site_input(site: str) -> dict[str, Any]:
     return {
@@ -52,21 +32,21 @@ def fixture_site_input(site: str) -> dict[str, Any]:
 
 def assess_readiness(data: dict[str, Any]) -> list[dict[str, Any]]:
     gaps: list[dict[str, Any]] = []
-    if not data.get("controller_reachable", False):
+    if "controller_reachable" in data and not data["controller_reachable"]:
         gaps.append({
             "id": "ONB-CTRL-01",
             "severity": "high",
             "detail": "Controller is not reachable from management subnet",
             "remediation": "Verify Inform URL, firewall ports, and TLS/DNS resolution before adoption.",
         })
-    if not data.get("ntp_synced", False):
+    if "ntp_synced" in data and not data["ntp_synced"]:
         gaps.append({
             "id": "ONB-NTP-01",
             "severity": "medium",
             "detail": "Controller or device NTP clock sync is not confirmed",
             "remediation": "Configure NTP servers so certificates, logs, and schedules remain accurate.",
         })
-    if not data.get("management_vlan"):
+    if "management_vlan" in data and not data["management_vlan"]:
         gaps.append({
             "id": "ONB-VLAN-01",
             "severity": "medium",
@@ -90,7 +70,7 @@ def assess_readiness(data: dict[str, Any]) -> list[dict[str, Any]]:
                 "detail": f"DHCP VLAN {scope.get('vlan')} utilization is {scope.get('utilization_pct')}%",
                 "remediation": "Expand pool or review lease times prior to onboarding new clients.",
             })
-    if not data.get("backup_enabled", False):
+    if "backup_enabled" in data and not data["backup_enabled"]:
         gaps.append({
             "id": "ONB-BACKUP-01",
             "severity": "low",
@@ -149,6 +129,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, help="Optional output JSON path")
     args = parser.parse_args(argv)
 
+    if not args.input and not args.fixture:
+        print("Provide --input <snapshot.json>, or --fixture for sample data. No data was generated.", file=sys.stderr)
+        return 2
     raw = json.loads(args.input.read_text(encoding="utf-8")) if args.input else fixture_site_input(args.site)
     sanitized = redact_obj(raw)
     budget = float(sanitized.get("poe_budget_w") or 0.0)
@@ -159,16 +142,18 @@ def main(argv: list[str] | None = None) -> int:
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "site": args.site,
         "mode": args.mode,
+        "data_source": "file" if args.input else "fixture",
+        "not_checked": sorted(set(fixture_site_input(args.site)) - set(sanitized)),
         "read_only": True,
         "profile": {
-            "controller_reachable": bool(sanitized.get("controller_reachable", False)),
-            "ntp_synced": bool(sanitized.get("ntp_synced", False)),
+            "controller_reachable": sanitized.get("controller_reachable"),
+            "ntp_synced": sanitized.get("ntp_synced"),
             "management_vlan": sanitized.get("management_vlan"),
-            "wan_count": int(sanitized.get("wan_count") or 0),
-            "switch_count": int(sanitized.get("switch_count") or 0),
-            "ap_count": int(sanitized.get("ap_count") or 0),
-            "poe_headroom_w": round(max(0.0, budget - allocated), 2),
-            "backup_enabled": bool(sanitized.get("backup_enabled", False)),
+            "wan_count": sanitized.get("wan_count"),
+            "switch_count": sanitized.get("switch_count"),
+            "ap_count": sanitized.get("ap_count"),
+            "poe_headroom_w": round(max(0.0, budget - allocated), 2) if budget and "poe_allocated_w" in sanitized else None,
+            "backup_enabled": sanitized.get("backup_enabled"),
         },
         "readiness_gaps": assess_readiness(sanitized),
         "onboarding_plan": build_onboarding_plan(args.site, sanitized, args.mode),
